@@ -19,6 +19,7 @@ interface AuthContextType {
       bio: string;
     };
     isOnboarded?: boolean;
+    registeredEvents?: string[];
   }) => Promise<{ success: boolean; error?: string }>;
   refreshSession: () => Promise<void>;
 }
