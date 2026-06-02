@@ -1,0 +1,99 @@
+{
+  "users": [
+    {
+      "id": "29bec012-3765-44a4-a629-1cf59bbfcc4b",
+      "email": "test@gmail.com",
+      "passwordHash": "e6c348a10be9cadf4a8434494a335950:a57b6ec308585bd187f156e57faefc923471a0037439ff4e5b15d2a5542c6872",
+      "username": "test",
+      "isOnboarded": true,
+      "discordJoined": true,
+      "instagramFollowed": true,
+      "teamId": "60cdd67c-a030-4eff-aa0d-4e2364181705",
+      "gameInfo": {
+        "gameTag": "df",
+        "favoriteClass": "Duelist",
+        "platform": "PC",
+        "bio": "fdf"
+      }
+    },
+    {
+      "id": "97b23cae-49b0-423e-aa58-e6acb6258799",
+      "email": "test2@gamil.com",
+      "passwordHash": "0523a42831eb001db464c4557ad6df79:353f589f0d119e8a4c3adda69e07303cf4bd7458b9b8e807812aa38193f0670f",
+      "username": "test2",
+      "isOnboarded": true,
+      "discordJoined": true,
+      "instagramFollowed": true,
+      "teamId": null,
+      "gameInfo": {
+        "gameTag": "test2",
+        "favoriteClass": "Duelist",
+        "platform": "PC",
+        "bio": "gs"
+      }
+    },
+    {
+      "id": "5aaff0a9-889b-437d-ba51-04b1f1c323ad",
+      "email": "test@gamil.com",
+      "passwordHash": "01bf43e66157507258cb81262011eb3e:41ca56b2f02739ee03698c8a2fbdb5cf798861925080e7b74ba3d7249de2d8a7",
+      "username": "tenz",
+      "isOnboarded": true,
+      "discordJoined": true,
+      "instagramFollowed": true,
+      "teamId": "f921a04b-2a13-49a7-a7cf-625f8d38849e",
+      "gameInfo": {
+        "gameTag": "Notgonnadie",
+        "favoriteClass": "Duelist",
+        "mainAgent": "Jett",
+        "platform": "PC",
+        "bio": "eg"
+      }
+    },
+    {
+      "id": "5272caf3-2c9d-432e-9fe7-445921909e00",
+      "email": "test2@gmail.com",
+      "passwordHash": "a229ba9543ed62601a10e7a6330ef71a:74f0d370a218cc65e06f7d41f4cac1b31314f76dcc36a300f3dbdd237848076e",
+      "username": "pakoda",
+      "isOnboarded": true,
+      "discordJoined": true,
+      "instagramFollowed": true,
+      "teamId": null,
+      "gameInfo": {
+        "gameTag": "pakoda",
+        "favoriteClass": "Controller",
+        "mainAgent": "Omen",
+        "platform": "PC",
+        "bio": "dsg"
+      }
+    }
+  ],
+  "teams": [
+    {
+      "id": "60cdd67c-a030-4eff-aa0d-4e2364181705",
+      "name": "kore",
+      "ownerId": "29bec012-3765-44a4-a629-1cf59bbfcc4b",
+      "members": [
+        "29bec012-3765-44a4-a629-1cf59bbfcc4b"
+      ]
+    },
+    {
+      "id": "f921a04b-2a13-49a7-a7cf-625f8d38849e",
+      "name": "kore",
+      "ownerId": "5aaff0a9-889b-437d-ba51-04b1f1c323ad",
+      "members": [
+        "5aaff0a9-889b-437d-ba51-04b1f1c323ad"
+      ]
+    }
+  ],
+  "invites": [
+    {
+      "id": "4eca9d3f-3249-40e0-8980-bad5b4fa28c2",
+      "teamId": "f921a04b-2a13-49a7-a7cf-625f8d38849e",
+      "teamName": "kore",
+      "senderId": "5aaff0a9-889b-437d-ba51-04b1f1c323ad",
+      "receiverId": "5272caf3-2c9d-432e-9fe7-445921909e00",
+      "status": "accepted",
+      "createdAt": "2026-05-31T23:54:51.812Z"
+    }
+  ]
+}
