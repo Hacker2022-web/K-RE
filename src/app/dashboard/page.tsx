@@ -20,6 +20,8 @@ interface Player {
     bio: string;
   };
   teamId?: string | null;
+  role?: string;
+  cardImage?: string;
 }
 
 interface Team {
@@ -27,6 +29,8 @@ interface Team {
   name: string;
   ownerId: string;
   members: string[];
+  logo?: string;
+  banner?: string;
 }
 
 interface RosterMember {
@@ -39,6 +43,7 @@ interface RosterMember {
     platform: string;
     bio: string;
   };
+  cardImage?: string;
 }
 
 interface Invite {
@@ -165,7 +170,7 @@ const merchItems = [
 export default function Dashboard() {
   const { user, loading, logout, updateOnboarding, refreshSession } = useAuth();
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"home" | "directory" | "team" | "merch" | "tournaments">("home");
+  const [activeTab, setActiveTab] = useState<"home" | "directory" | "team" | "merch" | "tournaments" | "admin">("home");
   // Onboarding states
   const [discordCheckbox, setDiscordCheckbox] = useState(false);
   const [instagramCheckbox, setInstagramCheckbox] = useState(false);
@@ -178,6 +183,47 @@ export default function Dashboard() {
   const [obUsername, setObUsername] = useState("");
   const [onboardingError, setOnboardingError] = useState("");
   const [onboardingSubmitting, setOnboardingSubmitting] = useState(false);
+
+  // Dynamic Merchandise & Tournaments
+  const [merchList, setMerchList] = useState<any[]>([]);
+  const [tournamentsList, setTournamentsList] = useState<any[]>([]);
+
+  // Payment Gateway Modal
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [paymentEventId, setPaymentEventId] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<"card" | "coupon">("card");
+  const [couponCode, setCouponCode] = useState("");
+  const [couponError, setCouponError] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardCvv, setCardCvv] = useState("");
+  const [cardName, setCardName] = useState("");
+  const [paymentProcessing, setPaymentProcessing] = useState(false);
+
+  // Admin Dashboard States
+  const [adminStats, setAdminStats] = useState<any>(null);
+  const [adminPlayers, setAdminPlayers] = useState<any[]>([]);
+  const [adminCoupons, setAdminCoupons] = useState<any[]>([]);
+  const [adminSearch, setAdminSearch] = useState("");
+  const [loadingAdminData, setLoadingAdminData] = useState(false);
+  const [editingPlayer, setEditingPlayer] = useState<any | null>(null);
+  const [newCouponCode, setNewCouponCode] = useState("");
+
+  // Admin Tournament Form
+  const [tTitle, setTTitle] = useState("");
+  const [tPrize, setTPrize] = useState("");
+  const [tDate, setTDate] = useState("");
+  const [tGame, setTGame] = useState("Valorant");
+  const [tType, setTType] = useState("Major");
+  const [tDesc, setTDesc] = useState("");
+
+  // Admin Merchandise Form
+  const [mName, setMName] = useState("");
+  const [mDesc, setMDesc] = useState("");
+  const [mPrice, setMPrice] = useState("");
+  const [mCode, setMCode] = useState("");
+  const [mImage, setMImage] = useState("/merch/tee.png");
+  const [mColor, setMColor] = useState("from-gray-950 to-purple-950/20");
 
   useEffect(() => {
     if (user && !obUsername) {
@@ -214,7 +260,7 @@ export default function Dashboard() {
   const [loadingInvites, setLoadingInvites] = useState(false);
 
   // Merch Transaction states
-  const [selectedMerch, setSelectedMerch] = useState<typeof merchItems[0] | null>(null);
+  const [selectedMerch, setSelectedMerch] = useState<any | null>(null);
   const [txStep, setTxStep] = useState(0); // 0 = idle, 1 = connecting, 2 = decrypting, 3 = staking, 4 = complete
   const [txHash, setTxHash] = useState("");
   const [orderId, setOrderId] = useState("");
@@ -222,27 +268,14 @@ export default function Dashboard() {
   // Tournaments states
   const [registeringEventId, setRegisteringEventId] = useState<string | null>(null);
 
-  const handleRegisterEvent = async (eventId: string) => {
+  const handleRegisterEvent = (eventId: string) => {
     if (!user) return;
-    setRegisteringEventId(eventId);
-    try {
-      const currentRegistered = user.registeredEvents || [];
-      if (currentRegistered.includes(eventId)) {
-        setRegisteringEventId(null);
-        return;
-      }
-      const updatedList = [...currentRegistered, eventId];
-      const res = await updateOnboarding({ registeredEvents: updatedList });
-      if (res.success) {
-        alert("Registration confirmed! Welcome to the transmission stream.");
-      } else {
-        alert(res.error || "Failed to register.");
-      }
-    } catch (err) {
-      alert("Network error.");
-    } finally {
-      setRegisteringEventId(null);
+    const currentRegistered = user.registeredEvents || [];
+    if (currentRegistered.includes(eventId)) {
+      return;
     }
+    setPaymentEventId(eventId);
+    setShowPaymentModal(true);
   };
 
   // Redirect if logged out
@@ -251,7 +284,7 @@ export default function Dashboard() {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const tab = params.get("tab");
-      if (tab && ["home", "directory", "team", "merch", "tournaments"].includes(tab)) {
+      if (tab && ["home", "directory", "team", "merch", "tournaments", "admin"].includes(tab)) {
         setActiveTab(tab as any);
       }
     }
@@ -298,9 +331,68 @@ export default function Dashboard() {
     }
   };
 
+  // Load dynamic content and admin control data
+  const fetchTournaments = async () => {
+    try {
+      const res = await fetch("/api/tournaments");
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success) {
+          setTournamentsList(data.tournaments);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load tournaments:", err);
+    }
+  };
+
+  const fetchMerch = async () => {
+    try {
+      const res = await fetch("/api/merch");
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success) {
+          setMerchList(data.merchandise);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load merchandise:", err);
+    }
+  };
+
+  const loadAdminData = async () => {
+    if (user?.role !== "admin") return;
+    setLoadingAdminData(true);
+    try {
+      const statsRes = await fetch("/api/admin/stats", { cache: "no-store" });
+      if (statsRes.ok) {
+        const statsData = await statsRes.json();
+        if (statsData.success) setAdminStats(statsData.stats);
+      }
+
+      const playersRes = await fetch("/api/admin/players", { cache: "no-store" });
+      if (playersRes.ok) {
+        const playersData = await playersRes.json();
+        if (playersData.success) setAdminPlayers(playersData.players || []);
+      }
+
+      const couponsRes = await fetch("/api/admin/coupons", { cache: "no-store" });
+      if (couponsRes.ok) {
+        const couponsData = await couponsRes.json();
+        if (couponsData.success) setAdminCoupons(couponsData.coupons || []);
+      }
+    } catch (err) {
+      console.error("Failed to load admin panel data:", err);
+    } finally {
+      setLoadingAdminData(false);
+    }
+  };
+
   useEffect(() => {
     if (user) {
       loadDashboardData();
+      fetchTournaments();
+      fetchMerch();
     }
   }, [user]);
 
@@ -323,8 +415,338 @@ export default function Dashboard() {
   useEffect(() => {
     if (activeTab === "directory") {
       fetchPlayers();
+    } else if (activeTab === "admin") {
+      loadAdminData();
+    } else if (activeTab === "tournaments") {
+      fetchTournaments();
+    } else if (activeTab === "merch") {
+      fetchMerch();
     }
   }, [activeTab]);
+
+  // Image Upload helper functions (Base64 conversion + 200KB limit checks)
+  const handlePlayerCardUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 200 * 1024) {
+      alert("Image size exceeds 200KB limit. Select a smaller file.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result as string;
+      const res = await updateOnboarding({ cardImage: base64 });
+      if (res.success) {
+        alert("Player card portrait uploaded successfully!");
+      } else {
+        alert(res.error || "Failed to upload player card portrait.");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleClearPlayerCard = async () => {
+    const res = await updateOnboarding({ cardImage: "" });
+    if (res.success) {
+      alert("Player card portrait removed. Default agent restored.");
+    } else {
+      alert(res.error || "Failed to remove player card portrait.");
+    }
+  };
+
+  const handleTeamLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 200 * 1024) {
+      alert("Image size exceeds 200KB limit. Select a smaller logo.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result as string;
+      const res = await fetch("/api/team/update", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ logo: base64 }),
+      });
+      if (res.ok) {
+        alert("Team logo badge updated successfully!");
+        loadDashboardData();
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to upload team logo.");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleTeamBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 200 * 1024) {
+      alert("Image size exceeds 200KB limit. Select a smaller banner.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result as string;
+      const res = await fetch("/api/team/update", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ banner: base64 }),
+      });
+      if (res.ok) {
+        alert("Team banner background updated successfully!");
+        loadDashboardData();
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to upload team banner.");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Tournament Payment Gateway Confirm callback
+  const handleConfirmPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!paymentEventId || !user) return;
+    setPaymentProcessing(true);
+    setCouponError("");
+    try {
+      const payload: any = {
+        eventId: paymentEventId,
+        paymentMethod: paymentMethod,
+      };
+      if (paymentMethod === "coupon") {
+        payload.couponCode = couponCode;
+      }
+      
+      const res = await fetch("/api/tournaments/join", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        alert(paymentMethod === "coupon" ? "COUPON VERIFIED - ACCESS GRANTED!" : "PAYMENT SECURED - TOURNAMENT SEAT RESERVED!");
+        await refreshSession();
+        setShowPaymentModal(false);
+        setPaymentEventId(null);
+        setCouponCode("");
+        setCardNumber("");
+        setCardExpiry("");
+        setCardCvv("");
+        setCardName("");
+      } else {
+        if (paymentMethod === "coupon") {
+          setCouponError(data.error || "Invalid coupon code.");
+        } else {
+          alert(data.error || "Payment transaction failed.");
+        }
+      }
+    } catch (err) {
+      alert("Network error processing payment.");
+    } finally {
+      setPaymentProcessing(false);
+    }
+  };
+
+  // Admin CRUD Handlers
+  const handleAdminKickPlayer = async (targetUserId: string, username: string) => {
+    if (!confirm(`Are you sure you want to kick and delete ${username}? This will remove them from all teams.`)) return;
+    try {
+      const res = await fetch("/api/admin/players", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetUserId }),
+      });
+      if (res.ok) {
+        alert("Player kicked successfully.");
+        loadAdminData();
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to kick player.");
+      }
+    } catch (e) {
+      alert("Network error.");
+    }
+  };
+
+  const handleAdminCreateCoupon = async () => {
+    try {
+      const res = await fetch("/api/admin/coupons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: newCouponCode }),
+      });
+      if (res.ok) {
+        alert("Coupon code generated!");
+        setNewCouponCode("");
+        loadAdminData();
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to generate coupon.");
+      }
+    } catch (e) {
+      alert("Network error.");
+    }
+  };
+
+  const handleAdminDeleteCoupon = async (code: string) => {
+    if (!confirm(`Revoke coupon code ${code}?`)) return;
+    try {
+      const res = await fetch("/api/admin/coupons", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      if (res.ok) {
+        alert("Coupon code revoked.");
+        loadAdminData();
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to delete coupon.");
+      }
+    } catch (e) {
+      alert("Network error.");
+    }
+  };
+
+  const handleAdminCreateTournament = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const res = await fetch("/api/admin/tournaments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: tTitle,
+          prize: tPrize,
+          date: tDate,
+          game: tGame,
+          type: tType,
+          desc: tDesc,
+        }),
+      });
+      if (res.ok) {
+        alert("Tournament created successfully!");
+        setTTitle("");
+        setTPrize("");
+        setTDate("");
+        setTDesc("");
+        loadAdminData();
+        fetchTournaments();
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to create tournament.");
+      }
+    } catch (err) {
+      alert("Network error.");
+    }
+  };
+
+  const handleAdminDeleteTournament = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this tournament? This will un-register all users.")) return;
+    try {
+      const res = await fetch("/api/admin/tournaments", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (res.ok) {
+        alert("Tournament deleted.");
+        loadAdminData();
+        fetchTournaments();
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to delete tournament.");
+      }
+    } catch (err) {
+      alert("Network error.");
+    }
+  };
+
+  const handleAdminCreateMerch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const res = await fetch("/api/admin/merch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: mName,
+          desc: mDesc,
+          price: mPrice,
+          code: mCode,
+          image: mImage,
+          color: mColor,
+        }),
+      });
+      if (res.ok) {
+        alert("Inventory item added!");
+        setMName("");
+        setMDesc("");
+        setMPrice("");
+        setMCode("");
+        loadAdminData();
+        fetchMerch();
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to add inventory item.");
+      }
+    } catch (err) {
+      alert("Network error.");
+    }
+  };
+
+  const handleAdminDeleteMerch = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this merchandise item?")) return;
+    try {
+      const res = await fetch("/api/admin/merch", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (res.ok) {
+        alert("Inventory item deleted.");
+        loadAdminData();
+        fetchMerch();
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to delete item.");
+      }
+    } catch (err) {
+      alert("Network error.");
+    }
+  };
+
+  const handleAdminEditPlayerSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPlayer) return;
+    try {
+      const res = await fetch("/api/admin/players", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetUserId: editingPlayer.id,
+          username: editingPlayer.username,
+          phoneNumber: editingPlayer.phoneNumber,
+          gameInfo: editingPlayer.gameInfo,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        alert("Player details updated successfully.");
+        setEditingPlayer(null);
+        loadAdminData();
+        if (editingPlayer.id === user?.id) {
+          refreshSession();
+        }
+      } else {
+        alert(data.error || "Failed to update player details.");
+      }
+    } catch (err) {
+      alert("Network error.");
+    }
+  };
 
   const handleOnboardingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -602,6 +1024,7 @@ export default function Dashboard() {
               { id: "team", label: "MY SQUAD", icon: "🛡️" },
               { id: "tournaments", label: "EVENTS", icon: "🏆" },
               { id: "merch", label: "MERCH STORE", icon: "👕" },
+              ...(user?.role === "admin" ? [{ id: "admin", label: "ADMIN PANEL", icon: "⚙️" }] : []),
             ].map(tab => (
               <button
                 key={tab.id}
@@ -688,13 +1111,21 @@ export default function Dashboard() {
                               {/* agent color glow */}
                               <div className={`absolute bottom-8 left-1/2 -translate-x-1/2 w-28 h-28 rounded-full blur-3xl opacity-20 bg-gradient-to-br ${roleColors[member.gameInfo?.favoriteClass || "Flex"]}`} />
                               
-                              {/* agent portrait */}
-                              {member.gameInfo?.mainAgent && agentData[member.gameInfo.mainAgent] && (
+                              {/* agent portrait or custom card image */}
+                              {member.cardImage ? (
                                 <img
-                                  src={agentData[member.gameInfo.mainAgent].portrait}
-                                  alt={member.gameInfo.mainAgent}
-                                  className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[75%] object-contain scale-100 group-hover:scale-[1.03] transition-all duration-500 pointer-events-none z-0"
+                                  src={member.cardImage}
+                                  alt={member.username}
+                                  className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-90 group-hover:scale-[1.03] transition-all duration-500 pointer-events-none z-0"
                                 />
+                              ) : (
+                                member.gameInfo?.mainAgent && agentData[member.gameInfo.mainAgent] && (
+                                  <img
+                                    src={agentData[member.gameInfo.mainAgent].portrait}
+                                    alt={member.gameInfo.mainAgent}
+                                    className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[75%] object-contain scale-100 group-hover:scale-[1.03] transition-all duration-500 pointer-events-none z-0"
+                                  />
+                                )
                               )}
 
                               {/* card top details */}
@@ -832,6 +1263,57 @@ export default function Dashboard() {
                         <p className="text-gray-500 text-xs font-heading tracking-wider">NO INCOMING SQUAD REQUESTS</p>
                       </div>
                     )}
+                  </div>
+
+                  {/* Player Card Customization Card */}
+                  <div className="glass-card rounded-xl p-6 border border-white/5 md:col-span-2">
+                    <h4 className="font-heading text-xs text-[var(--accent-color)] font-bold tracking-widest uppercase mb-4 text-glow-accent">
+                      Tactical Customization
+                    </h4>
+                    <div className="flex flex-col sm:flex-row items-center gap-6">
+                      {/* Preview mini card */}
+                      <div className="w-24 h-36 rounded-lg border border-white/10 overflow-hidden relative bg-black/40 flex items-center justify-center shrink-0">
+                        {user?.cardImage ? (
+                          <img src={user.cardImage} alt="Preview" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="text-center p-2 text-gray-500 font-mono text-[9px]">
+                            DEFAULT AGENT
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className="flex-1 space-y-4 w-full">
+                        <div>
+                          <p className="text-xs text-white font-medium mb-1">Custom Player Card Portrait</p>
+                          <p className="text-[10px] text-gray-500 leading-normal">
+                            Upload a custom image to display as your tactical background card instead of the default Valorant agent.
+                          </p>
+                          <p className="text-[9px] text-[var(--cta-color)] font-mono uppercase mt-1">
+                            LIMIT: MAX 200KB PNG/JPG/WEBP
+                          </p>
+                        </div>
+                        
+                        <div className="flex gap-2">
+                          <label className="px-3.5 py-2 bg-[rgba(var(--accent-color-rgb),0.1)] border border-[rgba(var(--accent-color-rgb),0.25)] hover:border-[var(--accent-color)] hover:bg-[rgba(var(--accent-color-rgb),0.2)] rounded font-heading text-[9px] text-[var(--accent-color)] tracking-wider text-glow-accent cursor-pointer transition-all duration-300">
+                            UPLOAD CARD
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handlePlayerCardUpload}
+                              className="hidden"
+                            />
+                          </label>
+                          {user?.cardImage && (
+                            <button
+                              onClick={handleClearPlayerCard}
+                              className="px-3.5 py-2 bg-red-500/10 border border-red-500/25 hover:bg-red-500/20 text-red-400 rounded text-[9px] font-heading tracking-wider transition-all duration-300 cursor-pointer"
+                            >
+                              CLEAR CUSTOM IMAGE
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
                 </div>
@@ -1003,17 +1485,43 @@ export default function Dashboard() {
                 ) : teamInfo ? (
                   <div className="space-y-6">
                     {/* Team Details Banner */}
-                    <div className="glass rounded-2xl p-6 sm:p-8 border border-white/5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden">
+                    <div 
+                      className="glass rounded-2xl p-6 sm:p-8 border border-white/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden bg-cover bg-center"
+                      style={teamInfo.banner ? { backgroundImage: `linear-gradient(to right, rgba(0,0,0,0.85), rgba(0,0,0,0.6)), url(${teamInfo.banner})` } : undefined}
+                    >
                       <div className="absolute top-0 right-0 w-[200px] h-[200px] bg-[var(--cta-color)] rounded-full blur-[100px] opacity-[0.03] pointer-events-none" />
-                      <div>
-                        <h4 className="text-[10px] font-heading tracking-[0.25em] text-[var(--accent-color)] uppercase mb-1">TEAM DESIGNATION</h4>
-                        <h3 className="text-2xl sm:text-3xl font-heading font-black tracking-wide text-white">{teamInfo.name}</h3>
-                        <p className="text-xs text-gray-500 mt-2 font-mono">ENCRYPTED ID: {teamInfo.id}</p>
+                      <div className="flex flex-col sm:flex-row items-center gap-4 z-10">
+                        {teamInfo.logo ? (
+                          <img src={teamInfo.logo} alt={teamInfo.name} className="w-16 h-16 rounded-xl border border-[rgba(var(--accent-color-rgb),0.3)] object-cover shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.2)] shrink-0" />
+                        ) : (
+                          <div className="w-16 h-16 rounded-xl border border-dashed border-white/10 flex items-center justify-center text-2xl bg-black/40 text-gray-500 shrink-0">
+                            🛡️
+                          </div>
+                        )}
+                        <div>
+                          <h4 className="text-[10px] font-heading tracking-[0.25em] text-[var(--accent-color)] uppercase mb-1">TEAM DESIGNATION</h4>
+                          <h3 className="text-2xl sm:text-3xl font-heading font-black tracking-wide text-white">{teamInfo.name}</h3>
+                          <p className="text-xs text-gray-500 mt-1 font-mono">ENCRYPTED ID: {teamInfo.id}</p>
+                          
+                          {/* Captain upload controls */}
+                          {isOwner && (
+                            <div className="flex gap-2 mt-3 flex-wrap">
+                              <label className="px-2.5 py-1 bg-white/5 border border-white/10 hover:border-[var(--accent-color)] hover:bg-[rgba(var(--accent-color-rgb),0.1)] rounded text-[8px] font-heading font-bold text-gray-300 tracking-wider text-glow-accent cursor-pointer transition-all duration-300">
+                                UPLOAD LOGO
+                                <input type="file" accept="image/*" onChange={handleTeamLogoUpload} className="hidden" />
+                              </label>
+                              <label className="px-2.5 py-1 bg-white/5 border border-white/10 hover:border-[var(--accent-color)] hover:bg-[rgba(var(--accent-color-rgb),0.1)] rounded text-[8px] font-heading font-bold text-gray-300 tracking-wider text-glow-accent cursor-pointer transition-all duration-300">
+                                UPLOAD BANNER
+                                <input type="file" accept="image/*" onChange={handleTeamBannerUpload} className="hidden" />
+                              </label>
+                            </div>
+                          )}
+                        </div>
                       </div>
                       <button
                         onClick={handleLeaveOrDisbandTeam}
                         disabled={teamActionLoading}
-                        className="px-4 py-2.5 bg-red-500/10 border border-red-500/25 hover:bg-red-500/20 text-red-400 rounded-lg text-xs font-heading font-bold tracking-widest cursor-pointer transition-all duration-300"
+                        className="px-4 py-2.5 bg-red-500/10 border border-red-500/25 hover:bg-red-500/20 text-red-400 rounded-lg text-xs font-heading font-bold tracking-widest cursor-pointer transition-all duration-300 z-10 shrink-0 self-end md:self-auto"
                       >
                         {isOwner ? "DISBAND SQUAD" : "LEAVE SQUAD"}
                       </button>
@@ -1041,13 +1549,21 @@ export default function Dashboard() {
                                 {/* agent color glow */}
                                 <div className={`absolute bottom-8 left-1/2 -translate-x-1/2 w-28 h-28 rounded-full blur-3xl opacity-20 bg-gradient-to-br ${roleColors[member.gameInfo?.favoriteClass || "Flex"]}`} />
                                 
-                                {/* agent portrait */}
-                                {member.gameInfo?.mainAgent && agentData[member.gameInfo.mainAgent] && (
+                                {/* agent portrait or custom card image */}
+                                {member.cardImage ? (
                                   <img
-                                    src={agentData[member.gameInfo.mainAgent].portrait}
-                                    alt={member.gameInfo.mainAgent}
-                                    className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[75%] object-contain scale-100 group-hover:scale-[1.03] transition-all duration-500 pointer-events-none z-0"
+                                    src={member.cardImage}
+                                    alt={member.username}
+                                    className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-90 group-hover:scale-[1.03] transition-all duration-500 pointer-events-none z-0"
                                   />
+                                ) : (
+                                  member.gameInfo?.mainAgent && agentData[member.gameInfo.mainAgent] && (
+                                    <img
+                                      src={agentData[member.gameInfo.mainAgent].portrait}
+                                      alt={member.gameInfo.mainAgent}
+                                      className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[75%] object-contain scale-100 group-hover:scale-[1.03] transition-all duration-500 pointer-events-none z-0"
+                                    />
+                                  )
                                 )}
 
                                 {/* card top details */}
@@ -1210,7 +1726,7 @@ export default function Dashboard() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {merchItems.map((item, idx) => (
+                  {(merchList && merchList.length > 0 ? merchList : merchItems).map((item, idx) => (
                     <div key={idx} className="glass-card rounded-xl overflow-hidden border border-white/5 flex flex-col justify-between group">
                       <div className={`aspect-square bg-gradient-to-br ${item.color} relative flex items-center justify-center overflow-hidden`}>
                         <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent z-10" />
@@ -1271,12 +1787,15 @@ export default function Dashboard() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-                  {[
-                    { id: "champ-series", title: "KØRE Championship Series", prize: "₹10,000", date: "June 15, 2026", game: "Valorant", type: "Major", desc: "Our headline competitive series for elite teams." },
-                    { id: "shadow-strike", title: "Shadow Strike Cup", prize: "₹5,000", date: "July 1, 2026", game: "Valorant", type: "Premium", desc: "A high-stakes tactical cup for intermediate to advanced squads." },
-                    { id: "neon-collision", title: "Neon Collision", prize: "₹3,000", date: "July 20, 2026", game: "Valorant", type: "Weekly", desc: "Our weekly tournament to sharpen team synergy and rank points." },
-                    { id: "proving-grounds", title: "Proving Grounds", prize: "₹50,000", date: "August 5, 2026", game: "Valorant", type: "Open", desc: "Open-entry bracket designed for newly formed teams." },
-                  ].map(event => {
+                  {(tournamentsList && tournamentsList.length > 0
+                    ? tournamentsList
+                    : [
+                        { id: "champ-series", title: "KØRE Championship Series", prize: "₹10,000", date: "June 15, 2026", game: "Valorant", type: "Major", desc: "Our headline competitive series for elite teams." },
+                        { id: "shadow-strike", title: "Shadow Strike Cup", prize: "₹5,000", date: "July 1, 2026", game: "Valorant", type: "Premium", desc: "A high-stakes tactical cup for intermediate to advanced squads." },
+                        { id: "neon-collision", title: "Neon Collision", prize: "₹3,000", date: "July 20, 2026", game: "Valorant", type: "Weekly", desc: "Our weekly tournament to sharpen team synergy and rank points." },
+                        { id: "proving-grounds", title: "Proving Grounds", prize: "₹50,000", date: "August 5, 2026", game: "Valorant", type: "Open", desc: "Open-entry bracket designed for newly formed teams." },
+                      ]
+                  ).map(event => {
                     const isRegistered = user?.registeredEvents?.includes(event.id);
                     return (
                       <div
@@ -1332,6 +1851,381 @@ export default function Dashboard() {
                       </div>
                     );
                   })}
+                </div>
+              </motion.div>
+            )}
+
+            {/* ADMIN TAB */}
+            {activeTab === "admin" && user?.role === "admin" && (
+              <motion.div
+                key="admin"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.4 }}
+                className="space-y-6"
+              >
+                <div className="text-center max-w-xl mx-auto mb-6">
+                  <h3 className="text-2xl sm:text-3xl font-heading font-black mb-2 tracking-wider uppercase">
+                    Admin <span className="gradient-text">Mainframe</span>
+                  </h3>
+                  <p className="text-gray-500 text-xs font-light">
+                    Direct access to security locks, player profiles, and merchandise inventory.
+                  </p>
+                </div>
+
+                {/* Stats row */}
+                {adminStats ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden">
+                      <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--accent-color)] rounded-full blur-[60px] opacity-[0.02]" />
+                      <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-1">TOTAL PLAYERS</p>
+                      <h4 className="text-2xl font-heading font-black text-white">{adminStats.totalPlayers}</h4>
+                    </div>
+                    <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden">
+                      <div className="absolute top-0 right-0 w-24 h-24 bg-green-500 rounded-full blur-[60px] opacity-[0.02]" />
+                      <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-1">REVENUE GENERATED</p>
+                      <h4 className="text-2xl font-heading font-black text-green-400">₹{(adminStats.totalRevenue || 0).toLocaleString()}</h4>
+                    </div>
+                    <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden">
+                      <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--cta-color)] rounded-full blur-[60px] opacity-[0.02]" />
+                      <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-1">ACTIVE COUPONS</p>
+                      <h4 className="text-2xl font-heading font-black text-[var(--cta-color)] text-glow-cta">{adminStats.activeCoupons}</h4>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="py-6 text-center">
+                    <div className="w-5 h-5 border-2 border-t-transparent border-[var(--accent-color)] rounded-full animate-spin mx-auto" />
+                  </div>
+                )}
+
+                {/* Player Management Section */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  {/* Left Column: Manage Players */}
+                  <div className="glass rounded-xl p-6 border border-white/5 lg:col-span-2 space-y-4">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                      <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider">
+                        Player Registry
+                      </h4>
+                      <input
+                        type="text"
+                        placeholder="SEARCH USERNAME OR EMAIL..."
+                        value={adminSearch}
+                        onChange={(e) => setAdminSearch(e.target.value)}
+                        className="bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-[10px] rounded-lg px-3 py-2 outline-none font-sans max-w-xs w-full"
+                      />
+                    </div>
+
+                    <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
+                      {adminPlayers
+                        .filter(p =>
+                          p.username.toLowerCase().includes(adminSearch.toLowerCase()) ||
+                          p.email.toLowerCase().includes(adminSearch.toLowerCase())
+                        )
+                        .map(player => (
+                          <div key={player.id} className="bg-white/5 p-4 rounded-xl border border-white/5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--accent-color)] to-[var(--cta-color)] flex items-center justify-center font-bold text-xs uppercase text-white">
+                                {player.username.charAt(0)}
+                              </div>
+                              <div>
+                                <p className="text-xs font-heading font-bold text-white">{player.username}</p>
+                                <p className="text-[9px] text-gray-500 font-mono">{player.email} | {player.phoneNumber || "NO PHONE"}</p>
+                                <p className="text-[8px] text-gray-400 font-sans mt-0.5 uppercase tracking-wider">
+                                  {player.gameInfo?.gameTag ? `TAG: ${player.gameInfo.gameTag}` : "UNBOARDED PLAYER"}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => setEditingPlayer(player)}
+                                className="px-2.5 py-1.5 bg-indigo-500/10 border border-indigo-500/30 hover:bg-indigo-500/20 text-indigo-400 rounded text-[9px] font-heading font-bold cursor-pointer transition-all"
+                              >
+                                EDIT
+                              </button>
+                              <button
+                                onClick={() => handleAdminKickPlayer(player.id, player.username)}
+                                className="px-2.5 py-1.5 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 text-red-400 rounded text-[9px] font-heading font-bold cursor-pointer transition-all"
+                              >
+                                KICK
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+
+                  {/* Right Column: Coupon Generator */}
+                  <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
+                    <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider">
+                      Tournament Coupons
+                    </h4>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                          Coupon Bypass Code
+                        </label>
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            placeholder="E.G. KORE-100-FREE"
+                            value={newCouponCode}
+                            onChange={(e) => setNewCouponCode(e.target.value)}
+                            className="flex-1 bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-[10px] rounded-lg px-3 py-2 outline-none font-sans uppercase"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+                              setNewCouponCode(`KORE-100-${rand}`);
+                            }}
+                            className="px-2.5 py-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded text-[9px] font-heading transition-all cursor-pointer"
+                          >
+                            GEN
+                          </button>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={handleAdminCreateCoupon}
+                        className="btn-primary w-full py-2.5 text-[9px] font-heading tracking-wider"
+                      >
+                        CREATE ACCESS COUPON
+                      </button>
+                    </div>
+
+                    <div className="border-t border-white/5 pt-4">
+                      <p className="text-[10px] font-heading font-bold text-gray-400 mb-3 uppercase">ACTIVE CODES</p>
+                      <div className="space-y-2 max-h-[180px] overflow-y-auto">
+                        {adminCoupons.map(c => (
+                          <div key={c.code} className="bg-black/30 p-2.5 rounded-lg border border-white/5 flex justify-between items-center text-[10px]">
+                            <span className="font-mono text-[var(--accent-color)] font-bold">{c.code}</span>
+                            <button
+                              onClick={() => handleAdminDeleteCoupon(c.code)}
+                              className="text-red-400 hover:text-red-300 font-heading cursor-pointer text-[8px] uppercase tracking-wider"
+                            >
+                              DELETE
+                            </button>
+                          </div>
+                        ))}
+                        {adminCoupons.length === 0 && (
+                          <p className="text-gray-600 text-[10px] text-center font-mono py-2 uppercase">NO ACTIVE COUPONS</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tournament Creation and Merchandise Section */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Tournaments Management */}
+                  <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
+                    <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider border-b border-white/5 pb-2">
+                      Tournaments Setup
+                    </h4>
+                    
+                    <form onSubmit={handleAdminCreateTournament} className="space-y-3 font-sans">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Title</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="Championship"
+                            value={tTitle}
+                            onChange={(e) => setTTitle(e.target.value)}
+                            className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Prize pool</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="₹10,000"
+                            value={tPrize}
+                            onChange={(e) => setTPrize(e.target.value)}
+                            className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)]"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Date</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="June 15, 2026"
+                            value={tDate}
+                            onChange={(e) => setTDate(e.target.value)}
+                            className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Game</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="Valorant"
+                            value={tGame}
+                            onChange={(e) => setTGame(e.target.value)}
+                            className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Type</label>
+                          <select
+                            value={tType}
+                            onChange={(e) => setTType(e.target.value)}
+                            className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)]"
+                          >
+                            <option value="Major" className="bg-[#050008]">Major</option>
+                            <option value="Premium" className="bg-[#050008]">Premium</option>
+                            <option value="Weekly" className="bg-[#050008]">Weekly</option>
+                            <option value="Open" className="bg-[#050008]">Open</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Description</label>
+                        <textarea
+                          placeholder="Event description..."
+                          rows={2}
+                          value={tDesc}
+                          onChange={(e) => setTDesc(e.target.value)}
+                          className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)] resize-none"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="btn-primary w-full py-2 text-[9px] font-heading tracking-wider"
+                      >
+                        CREATE TOURNAMENT
+                      </button>
+                    </form>
+
+                    <div className="border-t border-white/5 pt-4">
+                      <p className="text-[10px] font-heading font-bold text-gray-400 mb-3 uppercase">ACTIVE TOURNAMENTS</p>
+                      <div className="space-y-2 max-h-[180px] overflow-y-auto">
+                        {tournamentsList.map(t => (
+                          <div key={t.id} className="bg-black/30 p-2.5 rounded-lg border border-white/5 flex justify-between items-center text-[10px]">
+                            <div>
+                              <p className="font-heading text-white font-semibold">{t.title}</p>
+                              <p className="text-[8px] text-gray-500 font-mono">{t.type} | {t.prize} | {t.date}</p>
+                            </div>
+                            <button
+                              onClick={() => handleAdminDeleteTournament(t.id)}
+                              className="text-red-400 hover:text-red-300 font-heading cursor-pointer text-[8px] uppercase tracking-wider shrink-0"
+                            >
+                              DELETE
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Merchandise Management */}
+                  <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
+                    <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider border-b border-white/5 pb-2">
+                      Merchandise Inventory
+                    </h4>
+                    
+                    <form onSubmit={handleAdminCreateMerch} className="space-y-3 font-sans">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Item Name</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="KØRE Pro Jersey"
+                            value={mName}
+                            onChange={(e) => setMName(e.target.value)}
+                            className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Price (INR)</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="₹1,499"
+                            value={mPrice}
+                            onChange={(e) => setMPrice(e.target.value)}
+                            className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)]"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Designation Code</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="TS-JERSEY"
+                            value={mCode}
+                            onChange={(e) => setMCode(e.target.value)}
+                            className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Gradient Theme Class</label>
+                          <select
+                            value={mColor}
+                            onChange={(e) => setMColor(e.target.value)}
+                            className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)]"
+                          >
+                            <option value="from-gray-950 to-purple-950/20" className="bg-[#050008]">Purple Shadow</option>
+                            <option value="from-gray-950 to-gray-900" className="bg-[#050008]">Stealth Grey</option>
+                            <option value="from-purple-950/30 to-black" className="bg-[#050008]">Deep Violet</option>
+                            <option value="from-gray-900 to-black" className="bg-[#050008]">Pure Onyx</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Description</label>
+                        <textarea
+                          placeholder="Describe the product details..."
+                          rows={2}
+                          value={mDesc}
+                          onChange={(e) => setMDesc(e.target.value)}
+                          className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)] resize-none"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="btn-primary w-full py-2 text-[9px] font-heading tracking-wider"
+                      >
+                        ADD INVENTORY ITEM
+                      </button>
+                    </form>
+
+                    <div className="border-t border-white/5 pt-4">
+                      <p className="text-[10px] font-heading font-bold text-gray-400 mb-3 uppercase">ACTIVE PRODUCTS</p>
+                      <div className="space-y-2 max-h-[180px] overflow-y-auto">
+                        {merchList.map(m => (
+                          <div key={m.id} className="bg-black/30 p-2.5 rounded-lg border border-white/5 flex justify-between items-center text-[10px]">
+                            <div>
+                              <p className="font-heading text-white font-semibold">{m.name}</p>
+                              <p className="text-[8px] text-gray-500 font-mono">{m.code} | {m.price}</p>
+                            </div>
+                            <button
+                              onClick={() => handleAdminDeleteMerch(m.id)}
+                              className="text-red-400 hover:text-red-300 font-heading cursor-pointer text-[8px] uppercase tracking-wider shrink-0"
+                            >
+                              DELETE
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </motion.div>
             )}
@@ -1644,6 +2538,351 @@ export default function Dashboard() {
                   </button>
                 </div>
               )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* TOURNAMENT PAYMENT MODAL OVERLAY */}
+      <AnimatePresence>
+        {showPaymentModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="w-full max-w-md glass rounded-2xl p-6 border border-[rgba(var(--accent-color-rgb),0.3)] shadow-[0_0_50px_rgba(var(--accent-color-rgb),0.15)] relative overflow-hidden"
+            >
+              {/* Corner brackets */}
+              <div className="absolute top-0 left-0 w-8 h-[2px] bg-[var(--accent-color)]" style={{ boxShadow: "0 0 10px var(--accent-color)" }} />
+              <div className="absolute top-0 left-0 w-[2px] h-8 bg-[var(--accent-color)]" style={{ boxShadow: "0 0 10px var(--accent-color)" }} />
+              <div className="absolute bottom-0 right-0 w-8 h-[2px] bg-[var(--cta-color)]" style={{ boxShadow: "0 0 10px var(--cta-color)" }} />
+              <div className="absolute bottom-0 right-0 w-[2px] h-8 bg-[var(--cta-color)]" style={{ boxShadow: "0 0 10px var(--cta-color)" }} />
+              
+              <div className="text-center mb-6">
+                <h3 className="text-lg font-heading font-black tracking-wider text-white">SECURE PAYMENT CHANNEL</h3>
+                <p className="text-[10px] text-gray-500 mt-1 uppercase">TOURNAMENT REGISTRATION STAKE: ₹100</p>
+              </div>
+
+              {/* Toggle Methods */}
+              <div className="grid grid-cols-2 gap-2 mb-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaymentMethod("card");
+                    setCouponError("");
+                  }}
+                  className={`py-2 rounded-lg text-xs font-heading uppercase tracking-widest border transition-all duration-300 cursor-pointer ${
+                    paymentMethod === "card"
+                      ? "bg-[rgba(var(--accent-color-rgb),0.1)] border-[var(--accent-color)] text-[var(--accent-color)] text-glow-accent"
+                      : "bg-black/20 border-white/10 text-gray-400 hover:text-white"
+                  }`}
+                >
+                  CARD STAKE
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaymentMethod("coupon");
+                    setCouponError("");
+                  }}
+                  className={`py-2 rounded-lg text-xs font-heading uppercase tracking-widest border transition-all duration-300 cursor-pointer ${
+                    paymentMethod === "coupon"
+                      ? "bg-[rgba(var(--accent-color-rgb),0.1)] border-[var(--accent-color)] text-[var(--accent-color)] text-glow-accent"
+                      : "bg-black/20 border-white/10 text-gray-400 hover:text-white"
+                  }`}
+                >
+                  BYPASS COUPON
+                </button>
+              </div>
+
+              <form onSubmit={handleConfirmPayment} className="space-y-4 font-sans text-xs">
+                {paymentMethod === "card" ? (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
+                        Cardholder Name
+                      </label>
+                      <input
+                        type="text"
+                        value={cardName}
+                        onChange={(e) => setCardName(e.target.value)}
+                        placeholder="E.G. AAMIR SAYYED"
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-sans tracking-wide"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
+                        Card Number
+                      </label>
+                      <input
+                        type="text"
+                        value={cardNumber}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, "");
+                          const formatted = val.match(/.{1,4}/g)?.join(" ") || val;
+                          setCardNumber(formatted.substring(0, 19));
+                        }}
+                        placeholder="4111 2222 3333 4444"
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-mono tracking-widest"
+                        required
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
+                          Expiry Date
+                        </label>
+                        <input
+                          type="text"
+                          value={cardExpiry}
+                          onChange={(e) => {
+                            const val = e.target.value.replace(/\D/g, "");
+                            const formatted = val.length > 2 ? `${val.substring(0, 2)}/${val.substring(2, 4)}` : val;
+                            setCardExpiry(formatted.substring(0, 5));
+                          }}
+                          placeholder="MM/YY"
+                          className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-mono tracking-widest text-center"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
+                          CVV Code
+                        </label>
+                        <input
+                          type="password"
+                          value={cardCvv}
+                          onChange={(e) => {
+                            const val = e.target.value.replace(/\D/g, "");
+                            setCardCvv(val.substring(0, 3));
+                          }}
+                          placeholder="***"
+                          className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-mono tracking-widest text-center"
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
+                        Promo/Coupon Access Code
+                      </label>
+                      <input
+                        type="text"
+                        value={couponCode}
+                        onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                        placeholder="ENTER SINGLE-USE ACCESS CODE"
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-mono tracking-widest text-center uppercase"
+                        required
+                      />
+                    </div>
+                    {couponError && (
+                      <p className="text-[10px] text-red-400 font-mono tracking-wide text-center">
+                        ⚠️ ERROR: {couponError}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPaymentModal(false);
+                      setPaymentEventId(null);
+                      setCouponError("");
+                    }}
+                    className="flex-1 px-4 py-2.5 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-lg font-heading tracking-wider text-[10px] transition-all cursor-pointer uppercase"
+                  >
+                    ABORT
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={paymentProcessing}
+                    className="flex-1 btn-primary py-2.5 text-[10px] tracking-wider font-heading uppercase"
+                  >
+                    {paymentProcessing ? "STAKING METRICS..." : paymentMethod === "card" ? "AUTHORIZE ₹100" : "REDEEM BYPASS"}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* EDIT PLAYER REGISTRY MODAL OVERLAY */}
+      <AnimatePresence>
+        {editingPlayer && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="w-full max-w-lg glass rounded-2xl p-6 sm:p-8 border border-[rgba(var(--accent-color-rgb),0.3)] shadow-[0_0_50px_rgba(var(--accent-color-rgb),0.15)] relative overflow-hidden"
+            >
+              {/* Corner brackets */}
+              <div className="absolute top-0 left-0 w-8 h-[2px] bg-[var(--accent-color)]" style={{ boxShadow: "0 0 10px var(--accent-color)" }} />
+              <div className="absolute top-0 left-0 w-[2px] h-8 bg-[var(--accent-color)]" style={{ boxShadow: "0 0 10px var(--accent-color)" }} />
+              <div className="absolute bottom-0 right-0 w-8 h-[2px] bg-[var(--cta-color)]" style={{ boxShadow: "0 0 10px var(--cta-color)" }} />
+              <div className="absolute bottom-0 right-0 w-[2px] h-8 bg-[var(--cta-color)]" style={{ boxShadow: "0 0 10px var(--cta-color)" }} />
+              
+              <div className="text-center mb-6">
+                <h3 className="text-xl font-heading font-black tracking-wider text-white">EDIT PLAYER REGISTRY</h3>
+                <p className="text-xs text-gray-500 mt-1">Override system registry details for user: {editingPlayer.email}</p>
+              </div>
+
+              <form onSubmit={handleAdminEditPlayerSubmit} className="space-y-4 font-sans text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                      Website Display Name
+                    </label>
+                    <input
+                      type="text"
+                      value={editingPlayer.username || ""}
+                      onChange={(e) => setEditingPlayer({ ...editingPlayer, username: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-sans"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                      Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      value={editingPlayer.phoneNumber || ""}
+                      onChange={(e) => setEditingPlayer({ ...editingPlayer, phoneNumber: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-sans"
+                    />
+                  </div>
+                </div>
+
+                <div className="border-t border-white/5 pt-4">
+                  <h4 className="text-[10px] font-heading tracking-widest text-[var(--accent-color)] uppercase mb-3">Game Account Profile Override</h4>
+                  
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                        Gamer Identifier (Tag)
+                      </label>
+                      <input
+                        type="text"
+                        value={editingPlayer.gameInfo?.gameTag || ""}
+                        onChange={(e) => setEditingPlayer({
+                          ...editingPlayer,
+                          gameInfo: { ...(editingPlayer.gameInfo || {}), gameTag: e.target.value }
+                        })}
+                        placeholder="eg: Username#1234"
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-sans"
+                      />
+                    </div>
+                    
+                    <div>
+                      <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                        Favorite Role / Class
+                      </label>
+                      <select
+                        value={editingPlayer.gameInfo?.favoriteClass || "Flex"}
+                        onChange={(e) => setEditingPlayer({
+                          ...editingPlayer,
+                          gameInfo: { ...(editingPlayer.gameInfo || {}), favoriteClass: e.target.value }
+                        })}
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-sans"
+                      >
+                        {["Duelist", "Initiator", "Controller", "Sentinel", "Flex"].map(role => (
+                          <option key={role} value={role} className="bg-[#0a0015]">{role}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                    <div>
+                      <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                        Main Agent Selector
+                      </label>
+                      <select
+                        value={editingPlayer.gameInfo?.mainAgent || ""}
+                        onChange={(e) => setEditingPlayer({
+                          ...editingPlayer,
+                          gameInfo: { ...(editingPlayer.gameInfo || {}), mainAgent: e.target.value }
+                        })}
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-sans"
+                      >
+                        {/* Show all agents as options */}
+                        {["Jett", "Raze", "Neon", "Yoru", "Phoenix", "Reyna", "Sova", "Fade", "Skye", "Breach", "KAY/O", "Gekko", "Clove", "Omen", "Viper", "Brimstone", "Astra", "Harbor", "Sage", "Cypher", "Killjoy", "Deadlock", "Chamber", "Vyse"].map(agent => (
+                          <option key={agent} value={agent} className="bg-[#0a0015]">{agent}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                        Primary Platform
+                      </label>
+                      <select
+                        value={editingPlayer.gameInfo?.platform || "PC"}
+                        onChange={(e) => setEditingPlayer({
+                          ...editingPlayer,
+                          gameInfo: { ...(editingPlayer.gameInfo || {}), platform: e.target.value }
+                        })}
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-sans"
+                      >
+                        {["PC", "Console", "Mobile"].map(plat => (
+                          <option key={plat} value={plat} className="bg-[#0a0015]">{plat}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                      Player Bio
+                    </label>
+                    <textarea
+                      value={editingPlayer.gameInfo?.bio || ""}
+                      onChange={(e) => setEditingPlayer({
+                        ...editingPlayer,
+                        gameInfo: { ...(editingPlayer.gameInfo || {}), bio: e.target.value }
+                      })}
+                      rows={2}
+                      className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-sans tracking-wide resize-none"
+                      placeholder="Bio details..."
+                    />
+                  </div>
+                </div>
+
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setEditingPlayer(null)}
+                    className="flex-1 px-4 py-2.5 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-lg font-heading tracking-wider text-[10px] transition-all cursor-pointer uppercase"
+                  >
+                    CANCEL
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex-1 btn-primary py-2.5 text-[10px] tracking-wider font-heading uppercase"
+                  >
+                    SAVE REGISTRY
+                  </button>
+                </div>
+              </form>
             </motion.div>
           </motion.div>
         )}

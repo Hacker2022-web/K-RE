@@ -34,6 +34,20 @@ export async function POST(request: Request) {
     delete user.otp;
     delete user.otpExpires;
 
+    const ADMIN_EMAILS = [
+      "admin@kore.com",
+      "aamir.sayyed130904@gmail.com",
+      "spicyeeeemeeee1@gmail.com",
+      "sahildehadray157@gmail.com",
+      "arykuumar7@gmail.com",
+      "sahil.singh.resumecopy@gmail.com"
+    ];
+    const isAdminEmail = ADMIN_EMAILS.includes(user.email.toLowerCase());
+    const expectedRole = isAdminEmail ? "admin" : "player";
+    if (user.role !== expectedRole) {
+      user.role = expectedRole;
+    }
+
     await writeDb(db);
 
     // Establish cookie session

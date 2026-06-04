@@ -85,6 +85,12 @@ export async function PUT(request: Request) {
     if (updates.phoneNumber !== undefined) {
       user.phoneNumber = updates.phoneNumber;
     }
+    if (updates.cardImage !== undefined) {
+      if (updates.cardImage && updates.cardImage.length * 0.75 > 200 * 1024) {
+        return NextResponse.json({ error: "Profile card image exceeds 200KB size limit." }, { status: 413 });
+      }
+      user.cardImage = updates.cardImage;
+    }
 
     db.users[userIndex] = user;
     await writeDb(db);

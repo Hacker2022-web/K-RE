@@ -33,6 +33,17 @@ export async function POST(request: Request) {
         suffix++;
       }
 
+      const ADMIN_EMAILS = [
+        "admin@kore.com",
+        "aamir.sayyed130904@gmail.com",
+        "spicyeeeemeeee1@gmail.com",
+        "sahildehadray157@gmail.com",
+        "arykuumar7@gmail.com",
+        "sahil.singh.resumecopy@gmail.com"
+      ];
+
+      const isAdminEmail = ADMIN_EMAILS.includes(email.toLowerCase());
+
       // Create new user record
       user = {
         id: crypto.randomUUID(),
@@ -44,11 +55,28 @@ export async function POST(request: Request) {
         discordJoined: false,
         instagramFollowed: false,
         teamId: null,
-        registeredEvents: []
+        registeredEvents: [],
+        role: isAdminEmail ? "admin" : "player"
       };
 
       db.users.push(user);
       await writeDb(db);
+    } else {
+      // Sync/update role if email is in the admin whitelist but not set to admin in the db
+      const ADMIN_EMAILS = [
+        "admin@kore.com",
+        "aamir.sayyed130904@gmail.com",
+        "spicyeeeemeeee1@gmail.com",
+        "sahildehadray157@gmail.com",
+        "arykuumar7@gmail.com",
+        "sahil.singh.resumecopy@gmail.com"
+      ];
+      const isAdminEmail = ADMIN_EMAILS.includes(email.toLowerCase());
+      const expectedRole = isAdminEmail ? "admin" : "player";
+      if (user.role !== expectedRole) {
+        user.role = expectedRole;
+        await writeDb(db);
+      }
     }
 
     // Set cookie

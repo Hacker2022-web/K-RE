@@ -23,6 +23,7 @@ interface AuthContextType {
     isOnboarded?: boolean;
     registeredEvents?: string[];
     phoneNumber?: string;
+    cardImage?: string;
   }) => Promise<{ success: boolean; error?: string }>;
   refreshSession: () => Promise<void>;
   sendOtp: (email: string) => Promise<{ success: boolean; error?: string; devOtp?: string; message?: string }>;

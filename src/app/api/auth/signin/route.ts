@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { readDb, verifyPassword } from "@/lib/db";
+import { readDb, writeDb, verifyPassword } from "@/lib/db";
 
 export async function POST(request: Request) {
   try {
@@ -27,6 +27,21 @@ export async function POST(request: Request) {
     const isPasswordCorrect = verifyPassword(password, user.passwordHash);
     if (!isPasswordCorrect) {
       return NextResponse.json({ error: "Invalid email, username, or password." }, { status: 400 });
+    }
+
+    const ADMIN_EMAILS = [
+      "admin@kore.com",
+      "aamir.sayyed130904@gmail.com",
+      "spicyeeeemeeee1@gmail.com",
+      "sahildehadray157@gmail.com",
+      "arykuumar7@gmail.com",
+      "sahil.singh.resumecopy@gmail.com"
+    ];
+    const isAdminEmail = ADMIN_EMAILS.includes(user.email.toLowerCase());
+    const expectedRole = isAdminEmail ? "admin" : "player";
+    if (user.role !== expectedRole) {
+      user.role = expectedRole;
+      await writeDb(db);
     }
 
     // Set cookie
