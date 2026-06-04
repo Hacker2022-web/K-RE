@@ -8,20 +8,19 @@ import ParticleField from "@/components/ParticleField";
 import Navbar from "@/components/Navbar";
 
 export default function AuthPage() {
-  const { user, loading, login, signup, loginWithGoogle } = useAuth();
+  const { user, loading, sendOtp, verifyOtp } = useAuth();
   const router = useRouter();
-  const [isSignUp, setIsSignUp] = useState(false);
   
   // Form states
   const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   
   // Status states
   const [formLoading, setFormLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
+  const [devCode, setDevCode] = useState("");
 
   // Redirect if already logged in
   useEffect(() => {
@@ -30,61 +29,45 @@ export default function AuthPage() {
     }
   }, [user, loading, router]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email.trim()) {
+      setErrorMsg("Email address is required.");
+      return;
+    }
+    
     setErrorMsg("");
+    setSuccessMsg("");
     setFormLoading(true);
 
-    if (isSignUp) {
-      // Validate Sign Up
-      if (!email.trim() || !username.trim() || !password.trim() || !phoneNumber.trim()) {
-        setErrorMsg("All fields are required.");
-        setFormLoading(false);
-        return;
-      }
-      if (password !== confirmPassword) {
-        setErrorMsg("Passwords do not match.");
-        setFormLoading(false);
-        return;
-      }
-      if (password.length < 6) {
-        setErrorMsg("Password must be at least 6 characters.");
-        setFormLoading(false);
-        return;
-      }
-
-      const res = await signup(email, username, password, phoneNumber);
-      if (res.success) {
-        router.push("/dashboard");
-      } else {
-        setErrorMsg(res.error || "An error occurred during sign up.");
+    const res = await sendOtp(email);
+    if (res.success) {
+      setOtpSent(true);
+      setSuccessMsg(res.message || "Verification code sent.");
+      if (res.devOtp) {
+        setDevCode(res.devOtp);
       }
     } else {
-      // Validate Sign In
-      if (!email.trim() || !password.trim()) {
-        setErrorMsg("All fields are required.");
-        setFormLoading(false);
-        return;
-      }
-
-      const res = await login(email, password);
-      if (res.success) {
-        router.push("/dashboard");
-      } else {
-        setErrorMsg(res.error || "Invalid credentials.");
-      }
+      setErrorMsg(res.error || "Failed to send verification code.");
     }
     setFormLoading(false);
   };
 
-  const handleGoogleAuth = async () => {
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otp.trim()) {
+      setErrorMsg("Verification code is required.");
+      return;
+    }
+
     setErrorMsg("");
     setFormLoading(true);
-    const res = await loginWithGoogle();
+
+    const res = await verifyOtp(email, otp);
     if (res.success) {
       router.push("/dashboard");
     } else {
-      setErrorMsg(res.error || "Google authentication failed.");
+      setErrorMsg(res.error || "Invalid or expired verification code.");
     }
     setFormLoading(false);
   };
@@ -126,45 +109,11 @@ export default function AuthPage() {
             <img src="/kore-banner.png" alt="KØRE" className="h-full object-contain" />
           </div>
           <p className="text-[10px] font-heading tracking-[0.4em] uppercase text-gray-500">
-            {isSignUp ? "Create Player Identity" : "De-encrypt Session"}
+            {otpSent ? "Verify Access Key" : "Portal De-encryption"}
           </p>
         </div>
 
-        {/* Tab Selection */}
-        <div className="flex border-b border-white/5 mb-6 relative">
-          <button
-            onClick={() => {
-              setIsSignUp(false);
-              setErrorMsg("");
-            }}
-            className={`flex-1 pb-3 text-xs font-heading tracking-widest text-center uppercase transition-all duration-300 cursor-pointer ${
-              !isSignUp ? "text-[var(--accent-color)] text-glow-accent" : "text-gray-500 hover:text-gray-300"
-            }`}
-          >
-            Access
-          </button>
-          <button
-            onClick={() => {
-              setIsSignUp(true);
-              setErrorMsg("");
-            }}
-            className={`flex-1 pb-3 text-xs font-heading tracking-widest text-center uppercase transition-all duration-300 cursor-pointer ${
-              isSignUp ? "text-[var(--accent-color)] text-glow-accent" : "text-gray-500 hover:text-gray-300"
-            }`}
-          >
-            Register
-          </button>
-
-          {/* Underline slider */}
-          <motion.div
-            className="absolute bottom-0 h-[2px] bg-[var(--accent-color)]"
-            animate={{ left: isSignUp ? "50%" : "0%" }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            style={{ width: "50%", boxShadow: "0 0 10px var(--accent-color)" }}
-          />
-        </div>
-
-        {/* Error message */}
+        {/* Info or Status message */}
         <AnimatePresence mode="wait">
           {errorMsg && (
             <motion.div
@@ -176,137 +125,124 @@ export default function AuthPage() {
               <span className="text-red-400 text-xs font-sans tracking-wide">{errorMsg}</span>
             </motion.div>
           )}
+
+          {successMsg && !errorMsg && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="bg-green-500/10 border border-green-500/30 rounded-lg p-3 mb-5 flex items-center gap-2.5"
+            >
+              <span className="text-green-400 text-xs font-sans tracking-wide">{successMsg}</span>
+            </motion.div>
+          )}
         </AnimatePresence>
 
         {/* Auth Forms */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
-              {isSignUp ? "Email Address" : "Email or Username"}
-            </label>
-            <input
-              type="text"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-sm rounded-lg p-3 outline-none transition-all duration-300 font-sans tracking-wide shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]"
-              placeholder={isSignUp ? "eg: pakoda@kore.net" : "eg: Username or Email"}
-              required
-            />
-          </div>
-
-          {isSignUp && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              className="space-y-4 overflow-hidden"
+        <AnimatePresence mode="wait">
+          {!otpSent ? (
+            <motion.form
+              key="email-form"
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 10 }}
+              onSubmit={handleSendOtp}
+              className="space-y-5"
             >
               <div>
                 <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
-                  Username
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-sm rounded-lg p-3 outline-none transition-all duration-300 font-sans tracking-wide shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]"
+                  placeholder="eg: pakoda@kore.net"
+                  required
+                />
+              </div>
+
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  disabled={formLoading}
+                  className="btn-primary w-full cursor-pointer py-3 text-xs tracking-[0.25em]"
+                >
+                  {formLoading ? (
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin" />
+                      <span>CONNECTING MAINFRAME...</span>
+                    </div>
+                  ) : (
+                    <span>SEND ACCESS KEY</span>
+                  )}
+                </button>
+              </div>
+            </motion.form>
+          ) : (
+            <motion.form
+              key="otp-form"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              onSubmit={handleVerifyOtp}
+              className="space-y-5"
+            >
+              <div>
+                <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                  Verification Code (6-Digit OTP)
                 </label>
                 <input
                   type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-sm rounded-lg p-3 outline-none transition-all duration-300 font-sans tracking-wide shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]"
-                  placeholder="eg: PAKODA_VALORANT"
-                  required={isSignUp}
+                  maxLength={6}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ""))}
+                  className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-center text-lg tracking-[0.5em] font-mono rounded-lg p-3 outline-none transition-all duration-300 shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]"
+                  placeholder="••••••"
+                  required
                 />
               </div>
 
-              <div>
-                <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
-                  Phone Number
-                </label>
-                <input
-                  type="tel"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-sm rounded-lg p-3 outline-none transition-all duration-300 font-sans tracking-wide shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]"
-                  placeholder="eg: +91 98765 43210"
-                  required={isSignUp}
-                />
-              </div>
-            </motion.div>
-          )}
-
-          <div>
-            <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-sm rounded-lg p-3 outline-none transition-all duration-300 font-sans tracking-wide shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]"
-              placeholder="••••••••"
-              required
-            />
-          </div>
-
-          {isSignUp && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              className="space-y-4 overflow-hidden"
-            >
-              <div>
-                <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
-                  Confirm Password
-                </label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-sm rounded-lg p-3 outline-none transition-all duration-300 font-sans tracking-wide shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]"
-                  placeholder="••••••••"
-                  required={isSignUp}
-                />
-              </div>
-            </motion.div>
-          )}
-
-          <div className="pt-2">
-            <button
-              type="submit"
-              disabled={formLoading}
-              className="btn-primary w-full cursor-pointer py-3 text-xs tracking-[0.25em]"
-            >
-              {formLoading ? (
-                <div className="flex items-center justify-center gap-2">
-                  <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin" />
-                  <span>DECRYPTING...</span>
+              {/* Developer OTP display sandbox indicator */}
+              {devCode && (
+                <div className="text-[10px] text-[var(--accent-color)] font-mono tracking-wider bg-[rgba(var(--accent-color-rgb),0.07)] border border-[rgba(var(--accent-color-rgb),0.2)] p-2.5 rounded-lg text-center my-3 text-glow-accent">
+                  [SECURITY BYPASS] DEV OTP: {devCode}
                 </div>
-              ) : (
-                <span>{isSignUp ? "INITIALIZE" : "DE-ENCRYPT SESSION"}</span>
               )}
-            </button>
-          </div>
-        </form>
 
-        <div className="relative flex items-center justify-center my-6">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-white/5"></div>
-          </div>
-          <span className="relative z-10 px-3 bg-[#0c0515]/90 text-[9px] font-heading tracking-widest text-gray-500 uppercase">
-            Or Sync With Matrix
-          </span>
-        </div>
+              <div className="pt-2 flex flex-col gap-3">
+                <button
+                  type="submit"
+                  disabled={formLoading}
+                  className="btn-primary w-full cursor-pointer py-3 text-xs tracking-[0.25em]"
+                >
+                  {formLoading ? (
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin" />
+                      <span>DECRYPTING IDENTITY...</span>
+                    </div>
+                  ) : (
+                    <span>VERIFY & DE-ENCRYPT</span>
+                  )}
+                </button>
 
-        <button
-          type="button"
-          onClick={handleGoogleAuth}
-          disabled={formLoading}
-          className="w-full flex items-center justify-center gap-3 py-3 rounded-lg border border-[rgba(var(--accent-color-rgb),0.2)] bg-black/30 text-white text-xs font-heading tracking-wider hover:bg-[rgba(var(--accent-color-rgb),0.05)] hover:border-[rgba(var(--accent-color-rgb),0.4)] hover:shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.1)] transition-all duration-300 cursor-pointer disabled:opacity-40"
-        >
-          <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
-            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
-          </svg>
-          <span>{isSignUp ? "INITIALIZE WITH GOOGLE" : "DE-ENCRYPT VIA GOOGLE"}</span>
-        </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOtpSent(false);
+                    setSuccessMsg("");
+                    setDevCode("");
+                    setOtp("");
+                  }}
+                  className="text-[9px] font-heading tracking-widest text-center uppercase text-gray-500 hover:text-gray-300 transition-colors mt-2"
+                >
+                  Change Email Address
+                </button>
+              </div>
+            </motion.form>
+          )}
+        </AnimatePresence>
       </motion.div>
     </main>
   );

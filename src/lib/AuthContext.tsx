@@ -25,6 +25,8 @@ interface AuthContextType {
     phoneNumber?: string;
   }) => Promise<{ success: boolean; error?: string }>;
   refreshSession: () => Promise<void>;
+  sendOtp: (email: string) => Promise<{ success: boolean; error?: string; devOtp?: string; message?: string }>;
+  verifyOtp: (email: string, otp: string) => Promise<{ success: boolean; error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -155,6 +157,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const sendOtp = async (email: string) => {
+    try {
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        return { success: true, message: data.message, devOtp: data.devOtp };
+      } else {
+        return { success: false, error: data.error || "Failed to send code." };
+      }
+    } catch (err) {
+      return { success: false, error: "Network error occurred." };
+    }
+  };
+
+  const verifyOtp = async (email: string, otp: string) => {
+    try {
+      const res = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, otp }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setUser(data.user);
+        return { success: true };
+      } else {
+        return { success: false, error: data.error || "Failed to verify code." };
+      }
+    } catch (err) {
+      return { success: false, error: "Network error occurred." };
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -166,6 +205,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         logout,
         updateOnboarding,
         refreshSession,
+        sendOtp,
+        verifyOtp,
       }}
     >
       {children}

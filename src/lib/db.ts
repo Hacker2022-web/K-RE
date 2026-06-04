@@ -40,6 +40,8 @@ export interface User {
   gameInfo?: GameInfo;
   teamId?: string | null;
   registeredEvents?: string[];
+  otp?: string;
+  otpExpires?: number;
 }
 
 export interface Team {
