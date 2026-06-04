@@ -110,32 +110,32 @@ const defaultTournaments: Tournament[] = [
 
 const defaultMerchandise: MerchItem[] = [
   // T-Shirts
-  { id: "ts-classic", name: "Classic Logo Black T-Shirt", desc: "Classic KØRE t-shirt in comfortable pre-shrunk cotton.", price: "₹1,499", image: "/merch/tee.png", color: "from-gray-950 to-purple-950/20", code: "TS-CLASSIC", category: "T-Shirts" },
-  { id: "ts-back", name: "Back Print Purple Impact T-Shirt", desc: "Stealth black tee featuring neon purple KØRE insignia back-print.", price: "₹1,699", image: "/merch/tee.png", color: "from-purple-950/20 to-black", code: "TS-BACK", category: "T-Shirts" },
-  { id: "ts-brush", name: "Brush Stroke White T-Shirt", desc: "Clean white streetwear tee with distressed brush stroke branding.", price: "₹1,499", image: "/merch/tee.png", color: "from-gray-900 to-gray-950", code: "TS-BRUSH", category: "T-Shirts" },
-  { id: "ts-lightning", name: "Lightning All Over T-Shirt", desc: "High-contrast t-shirt featuring signature purple electrical storm motifs.", price: "₹1,899", image: "/merch/tee.png", color: "from-purple-900/30 to-black", code: "TS-LIGHTNING", category: "T-Shirts" },
-  { id: "ts-acid", name: "Acid Wash Grey T-Shirt", desc: "Relaxed fit vintage acid washed cotton tee with clean branding.", price: "₹1,799", image: "/merch/tee.png", color: "from-zinc-900 to-black", code: "TS-ACID", category: "T-Shirts" },
-  { id: "ts-oversized", name: "Oversized Sand T-Shirt", desc: "Street-inspired heavy drop-shoulder tee in curated sand colorway.", price: "₹1,699", image: "/merch/tee.png", color: "from-amber-950/10 to-black", code: "TS-OVERSIZED", category: "T-Shirts" },
-  { id: "ts-gamer", name: "Red Gamer Edit T-Shirt", desc: "Stealth black player jersey featuring crimson highlights and graphic print.", price: "₹1,899", image: "/merch/tee.png", color: "from-red-950/20 to-black", code: "TS-GAMER", category: "T-Shirts" },
-  { id: "ts-anime", name: "Anime Edit White T-Shirt", desc: "Premium white tee featuring hand-drawn anime graphic styling.", price: "₹1,899", image: "/merch/tee.png", color: "from-indigo-950/10 to-black", code: "TS-ANIME", category: "T-Shirts" },
+  { id: "ts-classic", name: "Classic Logo Black T-Shirt", desc: "Classic KØRE t-shirt in comfortable pre-shrunk cotton.", price: "₹1,499", image: "/merch/ts_classic.png", color: "from-gray-950 to-purple-950/20", code: "TS-CLASSIC", category: "T-Shirts" },
+  { id: "ts-back", name: "Back Print Purple Impact T-Shirt", desc: "Stealth black tee featuring neon purple KØRE insignia back-print.", price: "₹1,699", image: "/merch/ts_back.png", color: "from-purple-950/20 to-black", code: "TS-BACK", category: "T-Shirts" },
+  { id: "ts-brush", name: "Brush Stroke White T-Shirt", desc: "Clean white streetwear tee with distressed brush stroke branding.", price: "₹1,499", image: "/merch/ts_brush.png", color: "from-gray-900 to-gray-950", code: "TS-BRUSH", category: "T-Shirts" },
+  { id: "ts-lightning", name: "Lightning All Over T-Shirt", desc: "High-contrast t-shirt featuring signature purple electrical storm motifs.", price: "₹1,899", image: "/merch/ts_lightning.png", color: "from-purple-900/30 to-black", code: "TS-LIGHTNING", category: "T-Shirts" },
+  { id: "ts-acid", name: "Acid Wash Grey T-Shirt", desc: "Relaxed fit vintage acid washed cotton tee with clean branding.", price: "₹1,799", image: "/merch/ts_classic.png", color: "from-zinc-900 to-black", code: "TS-ACID", category: "T-Shirts" },
+  { id: "ts-oversized", name: "Oversized Sand T-Shirt", desc: "Street-inspired heavy drop-shoulder tee in curated sand colorway.", price: "₹1,699", image: "/merch/ts_classic.png", color: "from-amber-950/10 to-black", code: "TS-OVERSIZED", category: "T-Shirts" },
+  { id: "ts-gamer", name: "Red Gamer Edit T-Shirt", desc: "Stealth black player jersey featuring crimson highlights and graphic print.", price: "₹1,899", image: "/merch/ts_classic.png", color: "from-red-950/20 to-black", code: "TS-GAMER", category: "T-Shirts" },
+  { id: "ts-anime", name: "Anime Edit White T-Shirt", desc: "Premium white tee featuring hand-drawn anime graphic styling.", price: "₹1,899", image: "/merch/ts_brush.png", color: "from-indigo-950/10 to-black", code: "TS-ANIME", category: "T-Shirts" },
 
   // Hoodies
-  { id: "hd-classic", name: "Classic Logo Black Hoodie", desc: "Heavyweight drop-shoulder fleece hoodie with embroidered chest logo.", price: "₹3,499", image: "/merch/hoodie.png", color: "from-gray-950 to-purple-950/20", code: "HD-CLASSIC", category: "Hoodies" },
-  { id: "hd-back", name: "Back Print Purple Hoodie", desc: "Signature black hoodie featuring large purple core design on the back.", price: "₹3,699", image: "/merch/hoodie.png", color: "from-purple-950/20 to-black", code: "HD-BACK", category: "Hoodies" },
-  { id: "hd-lightning", name: "Lightning All Over Hoodie", desc: "All-over sublimation print hoodie featuring signature lightning storms.", price: "₹3,899", image: "/merch/hoodie.png", color: "from-purple-900/30 to-black", code: "HD-LIGHTNING", category: "Hoodies" },
-  { id: "hd-minimal", name: "Minimal Black Hoodie", desc: "Ultra-clean, stealth black hoodie with tonal embossed brand signature.", price: "₹3,299", image: "/merch/hoodie.png", color: "from-gray-900 to-black", code: "HD-MINIMAL", category: "Hoodies" },
-  { id: "hd-gamer", name: "Gamer Edit Black Hoodie", desc: "Special edition esports tournament hoodie with athletic details.", price: "₹3,999", image: "/merch/hoodie.png", color: "from-purple-950/30 to-zinc-950", code: "HD-GAMER", category: "Hoodies" },
-  { id: "hd-clean", name: "Clean Logo White Hoodie", desc: "Premium warm white cotton-fleece hoodie with high-density logo print.", price: "₹3,499", image: "/merch/hoodie.png", color: "from-zinc-900 to-black", code: "HD-CLEAN", category: "Hoodies" },
+  { id: "hd-classic", name: "Classic Logo Black Hoodie", desc: "Heavyweight drop-shoulder fleece hoodie with embroidered chest logo.", price: "₹3,499", image: "/merch/hd_classic.png", color: "from-gray-950 to-purple-950/20", code: "HD-CLASSIC", category: "Hoodies" },
+  { id: "hd-back", name: "Back Print Purple Hoodie", desc: "Signature black hoodie featuring large purple core design on the back.", price: "₹3,699", image: "/merch/hd_back.png", color: "from-purple-950/20 to-black", code: "HD-BACK", category: "Hoodies" },
+  { id: "hd-lightning", name: "Lightning All Over Hoodie", desc: "All-over sublimation print hoodie featuring signature lightning storms.", price: "₹3,899", image: "/merch/hd_back.png", color: "from-purple-900/30 to-black", code: "HD-LIGHTNING", category: "Hoodies" },
+  { id: "hd-minimal", name: "Minimal Black Hoodie", desc: "Ultra-clean, stealth black hoodie with tonal embossed brand signature.", price: "₹3,299", image: "/merch/hd_classic.png", color: "from-gray-900 to-black", code: "HD-MINIMAL", category: "Hoodies" },
+  { id: "hd-gamer", name: "Gamer Edit Black Hoodie", desc: "Special edition esports tournament hoodie with athletic details.", price: "₹3,999", image: "/merch/hd_classic.png", color: "from-purple-950/30 to-zinc-950", code: "HD-GAMER", category: "Hoodies" },
+  { id: "hd-clean", name: "Clean Logo White Hoodie", desc: "Premium warm white cotton-fleece hoodie with high-density logo print.", price: "₹3,499", image: "/merch/hd_classic.png", color: "from-zinc-900 to-black", code: "HD-CLEAN", category: "Hoodies" },
 
   // Jackets
-  { id: "jk-bomber", name: "Stealth Bomber Jacket", desc: "Water-resistant matte black shell jacket with tactical modular pocket structures.", price: "₹4,999", image: "/merch/backpack.png", color: "from-zinc-900 to-purple-950/10", code: "JK-BOMBER", category: "Jackets" },
-  { id: "jk-varsity", name: "Varsity Black & Purple Jacket", desc: "Retro-modern collegiate varsity jacket with wool blend and leather details.", price: "₹4,499", image: "/merch/backpack.png", color: "from-purple-950/20 to-black", code: "JK-VARSITY", category: "Jackets" },
-  { id: "jk-tech", name: "Tactical Techwear Jacket", desc: "Modular utility cargo windbreaker featuring multiple strap hooks and adjustments.", price: "₹5,999", image: "/merch/backpack.png", color: "from-gray-900 to-black", code: "JK-TECH", category: "Jackets" },
+  { id: "jk-bomber", name: "Stealth Bomber Jacket", desc: "Water-resistant matte black shell jacket with tactical modular pocket structures.", price: "₹4,999", image: "/merch/jk_bomber.png", color: "from-zinc-900 to-purple-950/10", code: "JK-BOMBER", category: "Jackets" },
+  { id: "jk-varsity", name: "Varsity Black & Purple Jacket", desc: "Retro-modern collegiate varsity jacket with wool blend and leather details.", price: "₹4,499", image: "/merch/jk_bomber.png", color: "from-purple-950/20 to-black", code: "JK-VARSITY", category: "Jackets" },
+  { id: "jk-tech", name: "Tactical Techwear Jacket", desc: "Modular utility cargo windbreaker featuring multiple strap hooks and adjustments.", price: "₹5,999", image: "/merch/jk_bomber.png", color: "from-gray-900 to-black", code: "JK-TECH", category: "Jackets" },
 
   // Caps & Beanies
-  { id: "cp-snapback", name: "Snapback Cap Black/Purple", desc: "Classic high-crown structured cap with purple contrast visor detailing.", price: "₹999", image: "/merch/cap.png", color: "from-gray-950 to-purple-950/10", code: "CP-SNAPBACK", category: "Caps & Beanies" },
-  { id: "cp-dad", name: "Stealth Dad Cap Black", desc: "Unstructured low-profile cotton baseball cap with embroidered logo.", price: "₹899", image: "/merch/cap.png", color: "from-gray-900 to-black", code: "CP-DAD", category: "Caps & Beanies" },
-  { id: "cp-beanie", name: "Stealth Knit Beanie Black", desc: "Double-layer ribbed knit beanie for warmth and comfort on stage.", price: "₹799", image: "/merch/cap.png", color: "from-zinc-900 to-black", code: "CP-BEANIE", category: "Caps & Beanies" },
+  { id: "cp-snapback", name: "Snapback Cap Black/Purple", desc: "Classic high-crown structured cap with purple contrast visor detailing.", price: "₹999", image: "/merch/cp_snapback.png", color: "from-gray-950 to-purple-950/10", code: "CP-SNAPBACK", category: "Caps & Beanies" },
+  { id: "cp-dad", name: "Stealth Dad Cap Black", desc: "Unstructured low-profile cotton baseball cap with embroidered logo.", price: "₹899", image: "/merch/cp_snapback.png", color: "from-gray-900 to-black", code: "CP-DAD", category: "Caps & Beanies" },
+  { id: "cp-beanie", name: "Stealth Knit Beanie Black", desc: "Double-layer ribbed knit beanie for warmth and comfort on stage.", price: "₹799", image: "/merch/cp_snapback.png", color: "from-zinc-900 to-black", code: "CP-BEANIE", category: "Caps & Beanies" },
 
   // Accessories
   { id: "ac-wristbands", name: "Quoted Silicone Wristbands", desc: "Dual pack of high-grade silicone bands embossed with KØRE design mottos.", price: "₹299", image: "/merch/arm_sleeve.png", color: "from-purple-950/20 to-gray-950", code: "AC-WRISTBANDS", category: "Accessories" },
@@ -164,8 +164,10 @@ export async function readDb(): Promise<DbSchema> {
         merchandise: data.merchandise && data.merchandise.length > 0 ? data.merchandise : defaultMerchandise,
       };
       
-      // If we modified or filled defaults, save back to keep store aligned
-      if (!data.tournaments || !data.merchandise || data.totalRevenue === undefined || !data.coupons) {
+      // If we modified or filled defaults, or have old database records, force-migrate Firestore
+      const hasOldMerch = data.merchandise && data.merchandise.some((m: any) => m.id === "hd-champ" || m.id === "ts-cyber" || m.image.includes("/merch/tee.png"));
+      if (hasOldMerch || !data.tournaments || !data.merchandise || data.totalRevenue === undefined || !data.coupons) {
+        dbState.merchandise = defaultMerchandise;
         await setDoc(docRef, dbState);
       }
       
