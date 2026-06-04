@@ -50,6 +50,17 @@ export async function PUT(request: Request) {
     const user = db.users[userIndex];
 
     // Apply updates safely
+    if (updates.username !== undefined) {
+      const newUsername = updates.username.trim();
+      if (!newUsername) {
+        return NextResponse.json({ error: "Username cannot be empty" }, { status: 400 });
+      }
+      const duplicate = db.users.some(u => u.id !== userId && u.username.toLowerCase() === newUsername.toLowerCase());
+      if (duplicate) {
+        return NextResponse.json({ error: "Username is already taken." }, { status: 400 });
+      }
+      user.username = newUsername;
+    }
     if (updates.discordJoined !== undefined) {
       user.discordJoined = updates.discordJoined;
     }

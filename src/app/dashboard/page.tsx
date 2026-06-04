@@ -166,7 +166,6 @@ export default function Dashboard() {
   const { user, loading, logout, updateOnboarding, refreshSession } = useAuth();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"home" | "directory" | "team" | "merch" | "tournaments">("home");
-
   // Onboarding states
   const [discordCheckbox, setDiscordCheckbox] = useState(false);
   const [instagramCheckbox, setInstagramCheckbox] = useState(false);
@@ -176,8 +175,15 @@ export default function Dashboard() {
   const [obPlatform, setObPlatform] = useState("PC");
   const [obBio, setObBio] = useState("");
   const [obPhone, setObPhone] = useState("");
+  const [obUsername, setObUsername] = useState("");
   const [onboardingError, setOnboardingError] = useState("");
   const [onboardingSubmitting, setOnboardingSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user && !obUsername) {
+      setObUsername(user.username || "");
+    }
+  }, [user, obUsername]);
 
   const handleClassChange = (newClass: string) => {
     setObClass(newClass);
@@ -320,7 +326,6 @@ export default function Dashboard() {
     }
   }, [activeTab]);
 
-  // Handle Onboarding Submit
   const handleOnboardingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setOnboardingError("");
@@ -328,6 +333,12 @@ export default function Dashboard() {
 
     if (!discordCheckbox || !instagramCheckbox) {
       setOnboardingError("Please join our Discord and follow our Instagram to proceed.");
+      setOnboardingSubmitting(false);
+      return;
+    }
+
+    if (!obUsername.trim()) {
+      setOnboardingError("Display Name (Username) is required.");
       setOnboardingSubmitting(false);
       return;
     }
@@ -356,6 +367,7 @@ export default function Dashboard() {
     }
 
     const updates: any = {
+      username: obUsername.trim(),
       discordJoined: true,
       instagramFollowed: true,
       gameInfo: {
@@ -1347,7 +1359,6 @@ export default function Dashboard() {
               <div className="absolute top-0 left-0 w-[2px] h-8 bg-[var(--accent-color)]" style={{ boxShadow: "0 0 10px var(--accent-color)" }} />
               <div className="absolute bottom-0 right-0 w-8 h-[2px] bg-[var(--cta-color)]" style={{ boxShadow: "0 0 10px var(--cta-color)" }} />
               <div className="absolute bottom-0 right-0 w-[2px] h-8 bg-[var(--cta-color)]" style={{ boxShadow: "0 0 10px var(--cta-color)" }} />
-
               <div className="text-center mb-6">
                 <h3 className="text-xl sm:text-2xl font-heading font-black tracking-wider text-white">PLAYER SETUP REQUIRED</h3>
                 <p className="text-xs text-gray-500 mt-1">Configure your gaming identifiers to gain entry to the dashboard portal.</p>
@@ -1398,7 +1409,21 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                {/* Phone Number Field (Only for users who don't have it set, e.g., Google Signups) */}
+                {/* Website Display Name Field */}
+                <div>
+                  <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                    Website Display Name <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={obUsername}
+                    onChange={(e) => setObUsername(e.target.value)}
+                    className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-xs rounded-lg p-2.5 outline-none transition-all duration-300 font-sans tracking-wide shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]"
+                    placeholder="eg: PAKODA_GAMING"
+                    required
+                  />
+                </div>
+
                 {user && !user.phoneNumber && (
                   <div>
                     <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
@@ -1447,40 +1472,42 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
-                    Main Agent Selector
-                  </label>
-                  <select
-                    value={obAgent}
-                    onChange={(e) => setObAgent(e.target.value)}
-                    className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-xs rounded-lg p-2.5 outline-none transition-all duration-300 font-sans"
-                  >
-                    {(agentsByClass[obClass] || []).map(agent => (
-                      <option key={agent} value={agent} className="bg-[#0a0015]">{agent}</option>
-                    ))}
-                  </select>
-                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                      Main Agent Selector
+                    </label>
+                    <select
+                      value={obAgent}
+                      onChange={(e) => setObAgent(e.target.value)}
+                      className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-xs rounded-lg p-2.5 outline-none transition-all duration-300 font-sans"
+                    >
+                      {(agentsByClass[obClass] || []).map(agent => (
+                        <option key={agent} value={agent} className="bg-[#0a0015]">{agent}</option>
+                      ))}
+                    </select>
+                  </div>
 
-                <div>
-                  <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
-                    Primary Platform
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {["PC", "Console", "Mobile"].map(plat => (
-                      <button
-                        key={plat}
-                        type="button"
-                        onClick={() => setObPlatform(plat)}
-                        className={`py-2 rounded-lg text-xs font-heading uppercase tracking-widest border transition-all duration-300 cursor-pointer ${
-                          obPlatform === plat
-                            ? "bg-[rgba(var(--accent-color-rgb),0.1)] border-[var(--accent-color)] text-[var(--accent-color)] text-glow-accent"
-                            : "bg-black/20 border-white/10 text-gray-400 hover:text-white"
-                        }`}
-                      >
-                        {plat}
-                      </button>
-                    ))}
+                  <div>
+                    <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                      Primary Platform
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {["PC", "Console", "Mobile"].map(plat => (
+                        <button
+                          key={plat}
+                          type="button"
+                          onClick={() => setObPlatform(plat)}
+                          className={`py-2 rounded-lg text-xs font-heading uppercase tracking-widest border transition-all duration-300 cursor-pointer ${
+                            obPlatform === plat
+                              ? "bg-[rgba(var(--accent-color-rgb),0.1)] border-[var(--accent-color)] text-[var(--accent-color)] text-glow-accent"
+                              : "bg-black/20 border-white/10 text-gray-400 hover:text-white"
+                          }`}
+                        >
+                          {plat}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
