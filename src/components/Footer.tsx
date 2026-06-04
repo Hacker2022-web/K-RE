@@ -4,16 +4,25 @@ import { useCyberTheme } from "@/lib/CyberThemeContext";
 
 export default function Footer() {
   const scrollTo = (href: string) => {
+    if (href.startsWith("/")) {
+      window.location.href = href;
+      return;
+    }
+    if (typeof window !== "undefined" && window.location.pathname !== "/") {
+      window.location.href = "/" + href;
+      return;
+    }
     const el = document.querySelector(href);
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
   const links = [
+    { label: "Tournaments", href: "#events" },
+    { label: "Schedule", href: "#schedule" },
+    { label: "Clips", href: "#clips" },
     { label: "Enquire", href: "#enquiry" },
-    { label: "Story", href: "#schedule" },
-    { label: "World", href: "#clips" },
-    { label: "News", href: "#events" },
-    { label: "Community", href: "#reviews" },
+    { label: "Reviews", href: "#reviews" },
+    { label: "Merch", href: "/merch" },
   ];
 
   const socials = [
