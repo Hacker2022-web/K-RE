@@ -157,13 +157,40 @@ const roleColors: Record<string, string> = {
 };
 
 const merchItems = [
-  { name: "KØRE Championship Hoodie", desc: "Premium heavy-weight black hoodie with embroidered front logo.", price: "₹3,499", image: "/merch/hoodie.png", color: "from-gray-950 to-purple-950/20", code: "HD-CHAMP" },
-  { name: "KØRE Cyber Tee", desc: "Ultra-breathable official KØRE player t-shirt in stealth black.", price: "₹1,499", image: "/merch/tee.png", color: "from-gray-950 to-gray-900", code: "TS-CYBER" },
-  { name: "KØRE Mousepad XXL", desc: "Desk-sized high-speed surface featuring signature purple lightning design.", price: "₹1,299", image: "/merch/mousepad.png", color: "from-purple-950/30 to-black", code: "MP-XXL" },
-  { name: "KØRE Snapback Cap", desc: "Structured black panel cap featuring high-contrast embroidered logo.", price: "₹999", image: "/merch/cap.png", color: "from-gray-950 to-purple-950/10", code: "CP-SNAP" },
-  { name: "KØRE Thermal Bottle", desc: "Double-walled matte black vacuum insulated stainless steel water flask.", price: "₹1,199", image: "/merch/bottle.png", color: "from-gray-900 to-black", code: "BT-THERM" },
-  { name: "Tactical Esports Backpack", desc: "Heavy-duty gear carrier with modular compartments and custom velcro patches.", price: "₹4,499", image: "/merch/backpack.png", color: "from-purple-950/20 to-gray-950", code: "BP-TACTICAL" },
-  { name: "Compression Arm Sleeve", desc: "Friction-reducing performance arm sleeve for consistent mouse glide.", price: "₹499", image: "/merch/arm_sleeve.png", color: "from-gray-950 to-black", code: "SV-COMP" },
+  // T-Shirts
+  { id: "ts-classic", name: "Classic Logo Black T-Shirt", desc: "Classic KØRE t-shirt in comfortable pre-shrunk cotton.", price: "₹1,499", image: "/merch/tee.png", color: "from-gray-950 to-purple-950/20", code: "TS-CLASSIC", category: "T-Shirts" },
+  { id: "ts-back", name: "Back Print Purple Impact T-Shirt", desc: "Stealth black tee featuring neon purple KØRE insignia back-print.", price: "₹1,699", image: "/merch/tee.png", color: "from-purple-950/20 to-black", code: "TS-BACK", category: "T-Shirts" },
+  { id: "ts-brush", name: "Brush Stroke White T-Shirt", desc: "Clean white streetwear tee with distressed brush stroke branding.", price: "₹1,499", image: "/merch/tee.png", color: "from-gray-900 to-gray-950", code: "TS-BRUSH", category: "T-Shirts" },
+  { id: "ts-lightning", name: "Lightning All Over T-Shirt", desc: "High-contrast t-shirt featuring signature purple electrical storm motifs.", price: "₹1,899", image: "/merch/tee.png", color: "from-purple-900/30 to-black", code: "TS-LIGHTNING", category: "T-Shirts" },
+  { id: "ts-acid", name: "Acid Wash Grey T-Shirt", desc: "Relaxed fit vintage acid washed cotton tee with clean branding.", price: "₹1,799", image: "/merch/tee.png", color: "from-zinc-900 to-black", code: "TS-ACID", category: "T-Shirts" },
+  { id: "ts-oversized", name: "Oversized Sand T-Shirt", desc: "Street-inspired heavy drop-shoulder tee in curated sand colorway.", price: "₹1,699", image: "/merch/tee.png", color: "from-amber-950/10 to-black", code: "TS-OVERSIZED", category: "T-Shirts" },
+  { id: "ts-gamer", name: "Red Gamer Edit T-Shirt", desc: "Stealth black player jersey featuring crimson highlights and graphic print.", price: "₹1,899", image: "/merch/tee.png", color: "from-red-950/20 to-black", code: "TS-GAMER", category: "T-Shirts" },
+  { id: "ts-anime", name: "Anime Edit White T-Shirt", desc: "Premium white tee featuring hand-drawn anime graphic styling.", price: "₹1,899", image: "/merch/tee.png", color: "from-indigo-950/10 to-black", code: "TS-ANIME", category: "T-Shirts" },
+
+  // Hoodies
+  { id: "hd-classic", name: "Classic Logo Black Hoodie", desc: "Heavyweight drop-shoulder fleece hoodie with embroidered chest logo.", price: "₹3,499", image: "/merch/hoodie.png", color: "from-gray-950 to-purple-950/20", code: "HD-CLASSIC", category: "Hoodies" },
+  { id: "hd-back", name: "Back Print Purple Hoodie", desc: "Signature black hoodie featuring large purple core design on the back.", price: "₹3,699", image: "/merch/hoodie.png", color: "from-purple-950/20 to-black", code: "HD-BACK", category: "Hoodies" },
+  { id: "hd-lightning", name: "Lightning All Over Hoodie", desc: "All-over sublimation print hoodie featuring signature lightning storms.", price: "₹3,899", image: "/merch/hoodie.png", color: "from-purple-900/30 to-black", code: "HD-LIGHTNING", category: "Hoodies" },
+  { id: "hd-minimal", name: "Minimal Black Hoodie", desc: "Ultra-clean, stealth black hoodie with tonal embossed brand signature.", price: "₹3,299", image: "/merch/hoodie.png", color: "from-gray-900 to-black", code: "HD-MINIMAL", category: "Hoodies" },
+  { id: "hd-gamer", name: "Gamer Edit Black Hoodie", desc: "Special edition esports tournament hoodie with athletic details.", price: "₹3,999", image: "/merch/hoodie.png", color: "from-purple-950/30 to-zinc-950", code: "HD-GAMER", category: "Hoodies" },
+  { id: "hd-clean", name: "Clean Logo White Hoodie", desc: "Premium warm white cotton-fleece hoodie with high-density logo print.", price: "₹3,499", image: "/merch/hoodie.png", color: "from-zinc-900 to-black", code: "HD-CLEAN", category: "Hoodies" },
+
+  // Jackets
+  { id: "jk-bomber", name: "Stealth Bomber Jacket", desc: "Water-resistant matte black shell jacket with tactical modular pocket structures.", price: "₹4,999", image: "/merch/backpack.png", color: "from-zinc-900 to-purple-950/10", code: "JK-BOMBER", category: "Jackets" },
+  { id: "jk-varsity", name: "Varsity Black & Purple Jacket", desc: "Retro-modern collegiate varsity jacket with wool blend and leather details.", price: "₹4,499", image: "/merch/backpack.png", color: "from-purple-950/20 to-black", code: "JK-VARSITY", category: "Jackets" },
+  { id: "jk-tech", name: "Tactical Techwear Jacket", desc: "Modular utility cargo windbreaker featuring multiple strap hooks and adjustments.", price: "₹5,999", image: "/merch/backpack.png", color: "from-gray-900 to-black", code: "JK-TECH", category: "Jackets" },
+
+  // Caps & Beanies
+  { id: "cp-snapback", name: "Snapback Cap Black/Purple", desc: "Classic high-crown structured cap with purple contrast visor detailing.", price: "₹999", image: "/merch/cap.png", color: "from-gray-950 to-purple-950/10", code: "CP-SNAPBACK", category: "Caps & Beanies" },
+  { id: "cp-dad", name: "Stealth Dad Cap Black", desc: "Unstructured low-profile cotton baseball cap with embroidered logo.", price: "₹899", image: "/merch/cap.png", color: "from-gray-900 to-black", code: "CP-DAD", category: "Caps & Beanies" },
+  { id: "cp-beanie", name: "Stealth Knit Beanie Black", desc: "Double-layer ribbed knit beanie for warmth and comfort on stage.", price: "₹799", image: "/merch/cap.png", color: "from-zinc-900 to-black", code: "CP-BEANIE", category: "Caps & Beanies" },
+
+  // Accessories
+  { id: "ac-wristbands", name: "Quoted Silicone Wristbands", desc: "Dual pack of high-grade silicone bands embossed with KØRE design mottos.", price: "₹299", image: "/merch/arm_sleeve.png", color: "from-purple-950/20 to-gray-950", code: "AC-WRISTBANDS", category: "Accessories" },
+  { id: "ac-keychain", name: "Chrono Metal Keychain", desc: "Die-cast metallic keychain featuring our embossed signature core motif.", price: "₹499", image: "/merch/bottle.png", color: "from-zinc-900 to-black", code: "AC-KEYCHAIN", category: "Accessories" },
+  { id: "ac-stickers", name: "Cyber Sticker Pack", desc: "Set of 6 weather-proof holographic decals for laptops, consoles, and gear.", price: "₹249", image: "/merch/arm_sleeve.png", color: "from-purple-900/10 to-black", code: "AC-STICKERS", category: "Accessories" },
+  { id: "ac-deskmat", name: "Lightning Deskmat XXL", desc: "Desk-sized high-speed surface featuring signature purple lightning design.", price: "₹1,499", image: "/merch/mousepad.png", color: "from-purple-950/30 to-black", code: "AC-DESKMAT", category: "Accessories" },
+  { id: "ac-box", name: "Limited Edition Collector Box", desc: "Exclusive collector box containing curated premium apparel, keychain, and stickers.", price: "₹9,999", image: "/merch/backpack.png", color: "from-purple-950/40 to-black", code: "AC-BOX", category: "Accessories" }
 ];
 
 
@@ -199,6 +226,14 @@ export default function Dashboard() {
   const [cardCvv, setCardCvv] = useState("");
   const [cardName, setCardName] = useState("");
   const [paymentProcessing, setPaymentProcessing] = useState(false);
+
+  // Merch filtering/sorting states
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [sortBy, setSortBy] = useState<string>("default");
+
+  // Timer states
+  const [timeLeft, setTimeLeft] = useState<{ days: number; hours: number; minutes: number; seconds: number } | null>(null);
+  const [nextEventTitle, setNextEventTitle] = useState<string>("");
 
   // Admin Dashboard States
   const [adminStats, setAdminStats] = useState<any>(null);
@@ -295,6 +330,55 @@ export default function Dashboard() {
       router.push("/auth");
     }
   }, [user, loading, router]);
+
+  // Timer Effect to calculate time left for the user's next upcoming registered event
+  useEffect(() => {
+    if (!user || !user.registeredEvents || user.registeredEvents.length === 0 || tournamentsList.length === 0) {
+      setTimeLeft(null);
+      return;
+    }
+
+    const registered = tournamentsList.filter(t => user.registeredEvents?.includes(t.id));
+    if (registered.length === 0) {
+      setTimeLeft(null);
+      return;
+    }
+
+    const now = new Date().getTime();
+    const upcoming = registered
+      .map(t => {
+        const time = new Date(t.date).getTime();
+        return { ...t, parsedTime: time };
+      })
+      .filter(t => t.parsedTime > now)
+      .sort((a, b) => a.parsedTime - b.parsedTime);
+
+    if (upcoming.length === 0) {
+      setTimeLeft(null);
+      return;
+    }
+
+    const targetEvent = upcoming[0];
+    setNextEventTitle(targetEvent.title);
+
+    const updateTimer = () => {
+      const curNow = new Date().getTime();
+      const diff = targetEvent.parsedTime - curNow;
+      if (diff <= 0) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      setTimeLeft({ days, hours, minutes, seconds });
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [user, tournamentsList]);
 
   // Load Dashboard Data
   const loadDashboardData = async () => {
@@ -938,20 +1022,7 @@ export default function Dashboard() {
 
   // Trigger Merch Order Simulation
   const handleOrderMerch = (item: typeof merchItems[0]) => {
-    setSelectedMerch(item);
-    setTxStep(1);
-    
-    // Simulate KØRE transaction steps
-    setTimeout(() => setTxStep(2), 1200);
-    setTimeout(() => setTxStep(3), 2400);
-    setTimeout(() => {
-      // Create random invoice logs
-      const randomHash = "0x" + Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
-      const randomOrderId = "KORE-" + Math.floor(100000 + Math.random() * 900000);
-      setTxHash(randomHash);
-      setOrderId(randomOrderId);
-      setTxStep(4);
-    }, 3800);
+    alert(`TRANSACTION TERMINATED: The item "${item.name}" is currently OUT OF STOCK. Join our Discord or check back later to get notified when the next batch drops!`);
   };
 
   // Filters for Directory
@@ -1070,14 +1141,54 @@ export default function Dashboard() {
                       Manage your competitive profile, communicate with squad members, and prepare for upcoming cybernet battles.
                     </p>
                   </div>
-                  <div className="flex gap-2">
-                    <a href="https://discord.gg/NMPyHe7kN" target="_blank" rel="noreferrer" className="glass rounded-lg px-4 py-2 text-[10px] font-heading tracking-wider border border-indigo-500/30 text-indigo-400 hover:bg-indigo-500/10 transition-all">
-                      DISCORD SERVER
-                    </a>
-                    <a href="https://www.instagram.com/kore._.ig/" target="_blank" rel="noreferrer" className="glass rounded-lg px-4 py-2 text-[10px] font-heading tracking-wider border-pink-500/30 text-pink-400 hover:bg-pink-500/10 transition-all">
-                      INSTAGRAM
-                    </a>
-                  </div>
+                  {timeLeft ? (
+                    <div className="bg-black/40 border border-[rgba(var(--accent-color-rgb),0.3)] shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.1)] rounded-xl p-4 flex flex-col items-center md:items-end gap-1 font-mono text-center md:text-right shrink-0 min-w-[220px]">
+                      <span className="text-[8px] font-heading tracking-[0.2em] text-[var(--accent-color)] text-glow-accent uppercase">
+                        YOUR EVENT STARTS IN
+                      </span>
+                      <span className="text-[10px] font-sans font-bold text-white uppercase tracking-wider truncate max-w-[200px]">
+                        {nextEventTitle}
+                      </span>
+                      <div className="flex gap-1.5 text-xs text-white font-bold mt-1">
+                        <div className="flex flex-col items-center">
+                          <span className="bg-white/5 border border-white/10 rounded px-1.5 py-0.5 text-glow-accent text-[var(--accent-color)] min-w-[28px] text-center">
+                            {String(timeLeft.days).padStart(2, "0")}
+                          </span>
+                          <span className="text-[6px] text-gray-500 font-sans tracking-wide mt-0.5">DAYS</span>
+                        </div>
+                        <span>:</span>
+                        <div className="flex flex-col items-center">
+                          <span className="bg-white/5 border border-white/10 rounded px-1.5 py-0.5 text-glow-accent text-[var(--accent-color)] min-w-[28px] text-center">
+                            {String(timeLeft.hours).padStart(2, "0")}
+                          </span>
+                          <span className="text-[6px] text-gray-500 font-sans tracking-wide mt-0.5">HRS</span>
+                        </div>
+                        <span>:</span>
+                        <div className="flex flex-col items-center">
+                          <span className="bg-white/5 border border-white/10 rounded px-1.5 py-0.5 text-glow-accent text-[var(--accent-color)] min-w-[28px] text-center">
+                            {String(timeLeft.minutes).padStart(2, "0")}
+                          </span>
+                          <span className="text-[6px] text-gray-500 font-sans tracking-wide mt-0.5">MINS</span>
+                        </div>
+                        <span>:</span>
+                        <div className="flex flex-col items-center">
+                          <span className="bg-white/5 border border-white/10 rounded px-1.5 py-0.5 text-glow-cta text-[var(--cta-color)] min-w-[28px] text-center animate-pulse">
+                            {String(timeLeft.seconds).padStart(2, "0")}
+                          </span>
+                          <span className="text-[6px] text-gray-500 font-sans tracking-wide mt-0.5">SECS</span>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <a href="https://discord.gg/NMPyHe7kN" target="_blank" rel="noreferrer" className="glass rounded-lg px-4 py-2 text-[10px] font-heading tracking-wider border border-indigo-500/30 text-indigo-400 hover:bg-indigo-500/10 transition-all">
+                        DISCORD SERVER
+                      </a>
+                      <a href="https://www.instagram.com/kore._.ig/" target="_blank" rel="noreferrer" className="glass rounded-lg px-4 py-2 text-[10px] font-heading tracking-wider border-pink-500/30 text-pink-400 hover:bg-pink-500/10 transition-all">
+                        INSTAGRAM
+                      </a>
+                    </div>
+                  )}
                 </div>
 
                 {/* Active Squad full-width cards if team exists */}
@@ -1725,8 +1836,63 @@ export default function Dashboard() {
                   </p>
                 </div>
 
+                {/* Search / Filter Row */}
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/5 p-4 rounded-xl border border-white/5 mb-6">
+                  {/* Category Pills */}
+                  <div className="flex gap-1.5 overflow-x-auto w-full sm:w-auto scrollbar-none pb-2 sm:pb-0">
+                    {["All", "T-Shirts", "Hoodies", "Jackets", "Caps & Beanies", "Accessories"].map(cat => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`px-3 py-1.5 rounded-lg text-[9px] font-heading tracking-widest uppercase transition-all duration-300 cursor-pointer shrink-0 border ${
+                          selectedCategory === cat
+                            ? "bg-[rgba(var(--accent-color-rgb),0.1)] border-[var(--accent-color)] text-[var(--accent-color)] text-glow-accent"
+                            : "bg-black/20 border-white/10 text-gray-400 hover:text-white"
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Sorting dropdown */}
+                  <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <span className="text-[8px] font-heading font-bold tracking-wider text-gray-500 uppercase font-mono">SORT:</span>
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                      className="bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-[9px] font-heading tracking-wider uppercase rounded-lg px-3 py-2 outline-none cursor-pointer transition-all duration-300"
+                    >
+                      <option value="default" className="bg-[#0a0015]">DEFAULT</option>
+                      <option value="price-asc" className="bg-[#0a0015]">PRICE: LOW TO HIGH</option>
+                      <option value="price-desc" className="bg-[#0a0015]">PRICE: HIGH TO LOW</option>
+                      <option value="name-asc" className="bg-[#0a0015]">NAME: A-Z</option>
+                    </select>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {(merchList && merchList.length > 0 ? merchList : merchItems).map((item, idx) => (
+                  {(
+                    (merchList && merchList.length > 0 ? merchList : merchItems)
+                      .filter(item => selectedCategory === "All" || item.category === selectedCategory)
+                      .sort((a, b) => {
+                        if (sortBy === "price-asc") {
+                          const priceA = parseInt(a.price.replace(/[^\d]/g, ""));
+                          const priceB = parseInt(b.price.replace(/[^\d]/g, ""));
+                          return priceA - priceB;
+                        }
+                        if (sortBy === "price-desc") {
+                          const priceA = parseInt(a.price.replace(/[^\d]/g, ""));
+                          const priceB = parseInt(b.price.replace(/[^\d]/g, ""));
+                          return priceB - priceA;
+                        }
+                        if (sortBy === "name-asc") {
+                          return a.name.localeCompare(b.name);
+                        }
+                        return 0;
+                      })
+                  ).map((item, idx) => (
                     <div key={idx} className="glass-card rounded-xl overflow-hidden border border-white/5 flex flex-col justify-between group">
                       <div className={`aspect-square bg-gradient-to-br ${item.color} relative flex items-center justify-center overflow-hidden`}>
                         <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent z-10" />
