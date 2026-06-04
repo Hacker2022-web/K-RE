@@ -175,6 +175,7 @@ export default function Dashboard() {
   const [obAgent, setObAgent] = useState("Jett");
   const [obPlatform, setObPlatform] = useState("PC");
   const [obBio, setObBio] = useState("");
+  const [obPhone, setObPhone] = useState("");
   const [onboardingError, setOnboardingError] = useState("");
   const [onboardingSubmitting, setOnboardingSubmitting] = useState(false);
 
@@ -337,7 +338,24 @@ export default function Dashboard() {
       return;
     }
 
-    const updates = {
+    let cleanPhone = user?.phoneNumber || "";
+    if (!cleanPhone) {
+      if (!obPhone.trim()) {
+        setOnboardingError("Phone number is required.");
+        setOnboardingSubmitting(false);
+        return;
+      }
+      const phoneRegex = /^\+?[0-9]{10,15}$/;
+      const parsedPhone = obPhone.trim().replace(/\s+/g, "");
+      if (!phoneRegex.test(parsedPhone)) {
+        setOnboardingError("Invalid phone number format. Provide a valid 10-15 digit number.");
+        setOnboardingSubmitting(false);
+        return;
+      }
+      cleanPhone = parsedPhone;
+    }
+
+    const updates: any = {
       discordJoined: true,
       instagramFollowed: true,
       gameInfo: {
@@ -349,6 +367,10 @@ export default function Dashboard() {
       },
       isOnboarded: true,
     };
+
+    if (!user?.phoneNumber) {
+      updates.phoneNumber = cleanPhone;
+    }
 
     const res = await updateOnboarding(updates);
     if (res.success) {
@@ -1375,6 +1397,23 @@ export default function Dashboard() {
                     </label>
                   </div>
                 </div>
+
+                {/* Phone Number Field (Only for users who don't have it set, e.g., Google Signups) */}
+                {user && !user.phoneNumber && (
+                  <div>
+                    <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                      Phone Number <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="tel"
+                      value={obPhone}
+                      onChange={(e) => setObPhone(e.target.value)}
+                      className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-xs rounded-lg p-2.5 outline-none transition-all duration-300 font-sans tracking-wide shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]"
+                      placeholder="eg: +91 98765 43210"
+                      required
+                    />
+                  </div>
+                )}
 
                 {/* Gamer ID details */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

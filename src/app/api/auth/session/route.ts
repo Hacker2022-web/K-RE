@@ -71,6 +71,9 @@ export async function PUT(request: Request) {
     if (updates.registeredEvents !== undefined) {
       user.registeredEvents = updates.registeredEvents;
     }
+    if (updates.phoneNumber !== undefined) {
+      user.phoneNumber = updates.phoneNumber;
+    }
 
     db.users[userIndex] = user;
     await writeDb(db);

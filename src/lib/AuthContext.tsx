@@ -1,13 +1,15 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { User } from "./db";
+import { User, auth, googleProvider } from "./db";
+import { signInWithPopup } from "firebase/auth";
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (emailOrUsername: string, password: string) => Promise<{ success: boolean; error?: string }>;
   signup: (email: string, username: string, password: string, phoneNumber: string) => Promise<{ success: boolean; error?: string }>;
+  loginWithGoogle: () => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   updateOnboarding: (updates: {
     discordJoined?: boolean;
@@ -20,6 +22,7 @@ interface AuthContextType {
     };
     isOnboarded?: boolean;
     registeredEvents?: string[];
+    phoneNumber?: string;
   }) => Promise<{ success: boolean; error?: string }>;
   refreshSession: () => Promise<void>;
 }
@@ -93,6 +96,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const loginWithGoogle = async () => {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const googleUser = result.user;
+
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: googleUser.email,
+          displayName: googleUser.displayName,
+          uid: googleUser.uid,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setUser(data.user);
+        return { success: true };
+      } else {
+        return { success: false, error: data.error || "Failed to authenticate with Google." };
+      }
+    } catch (err: any) {
+      console.error("Google login error:", err);
+      if (err.code === "auth/popup-closed-by-user") {
+        return { success: false, error: "Authentication popup closed by user." };
+      }
+      return { success: false, error: err.message || "Google authentication failed." };
+    }
+  };
+
   const logout = async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
@@ -129,6 +162,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         login,
         signup,
+        loginWithGoogle,
         logout,
         updateOnboarding,
         refreshSession,
