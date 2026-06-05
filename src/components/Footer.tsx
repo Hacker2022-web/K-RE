@@ -20,6 +20,7 @@ export default function Footer() {
     { label: "Tournaments", href: "#events" },
     { label: "Schedule", href: "#schedule" },
     { label: "Clips", href: "#clips" },
+    { label: "Team", href: "#team-members" },
     { label: "Enquire", href: "#enquiry" },
     { label: "Reviews", href: "#reviews" },
     { label: "Merch", href: "/merch" },

@@ -6,6 +6,7 @@ import EnquirySection from "@/components/EnquirySection";
 import MatchSchedule from "@/components/MatchSchedule";
 import ClipsSection from "@/components/ClipsSection";
 import EventsSection from "@/components/EventsSection";
+import MembersSection from "@/components/MembersSection";
 import ReviewsSection from "@/components/ReviewsSection";
 import Footer from "@/components/Footer";
 
@@ -18,6 +19,7 @@ export default function Home() {
       <MatchSchedule />
       <ClipsSection />
       <EventsSection />
+      <MembersSection />
       <ReviewsSection />
       <Footer />
     </main>
