@@ -6,15 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCyberTheme } from "@/lib/CyberThemeContext";
 import dynamic from "next/dynamic";
 import TweaksPanel from "./TweaksPanel";
-
-const Spline = dynamic(() => import("@splinetool/react-spline"), {
-  ssr: false,
-  loading: () => (
-    <div className="absolute inset-0 bg-[#050008] flex items-center justify-center z-0">
-      <div className="w-8 h-8 rounded-full border border-t-[var(--accent-color)] border-r-transparent border-b-transparent border-l-transparent animate-spin" />
-    </div>
-  ),
-});
+import CyberBackground from "./CyberBackground";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -90,42 +82,9 @@ export default function Hero() {
         className="absolute inset-0 z-[5] bg-[#050008] pointer-events-none"
       />
 
-      {/* 3D Spline Backdrop */}
+      {/* WebGL Shader Background Backdrop */}
       {graphicsMode !== "eco" ? (
-        <div className="absolute inset-0 z-0 w-full h-full flex items-center justify-center opacity-85 pointer-events-auto">
-          <Spline
-            scene="https://prod.spline.design/93IFXe035BP7CKWU/scene.splinecode"
-            className="w-full h-full"
-            onLoad={(spline: any) => {
-              if (spline && spline.scene) {
-                const keywords = [
-                  "we`re building",
-                  "experiences",
-                  "let's talk",
-                  "contact us",
-                  "crafting",
-                  "library",
-                  "resources",
-                  "cases",
-                  "web3",
-                  "motion"
-                ];
-
-                spline.scene.traverse((child: any) => {
-                  if (child.name) {
-                    const lower = child.name.toLowerCase();
-                    const shouldHide = keywords.some((k: string) => lower.includes(k));
-
-                    if (shouldHide) {
-                      child.visible = false;
-                      console.log("Hidden Spline object:", child.name);
-                    }
-                  }
-                });
-              }
-            }}
-          />
-        </div>
+        <CyberBackground />
       ) : (
         <div className="absolute inset-0 bg-[#0c0108] flex items-center justify-center overflow-hidden" style={{ zIndex: 0 }}>
           {/* Cyber grid lines */}
