@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCyberTheme } from "@/lib/CyberThemeContext";
 import dynamic from "next/dynamic";
+import TweaksPanel from "./TweaksPanel";
 
 const Spline = dynamic(() => import("@splinetool/react-spline"), {
   ssr: false,
@@ -95,6 +96,40 @@ export default function Hero() {
           <Spline
             scene="https://prod.spline.design/93IFXe035BP7CKWU/scene.splinecode"
             className="w-full h-full"
+            onLoad={(spline: any) => {
+              if (spline && spline.scene) {
+                const targetTokens = ["home", "ai", "web3", "motion", "ui", "3d", "library", "cases", "resources"];
+                const phrases = [
+                  "building experiences",
+                  "lets talk",
+                  "get started",
+                  "gets started",
+                  "crafting awsome",
+                  "crafting awesome",
+                  "awsome stories",
+                  "awesome stories",
+                  "contact us",
+                  "library",
+                  "resources",
+                  "cases"
+                ];
+
+                spline.scene.traverse((child: any) => {
+                  if (child.name) {
+                    const lower = child.name.toLowerCase();
+                    const hasPhrase = phrases.some((p: string) => lower.includes(p));
+                    
+                    const tokens = lower.split(/[\s_\-\/\\()]/);
+                    const hasToken = tokens.some((t: string) => targetTokens.includes(t));
+
+                    if (hasPhrase || hasToken) {
+                      child.visible = false;
+                      console.log("Hidden Spline object:", child.name);
+                    }
+                  }
+                });
+              }
+            }}
           />
         </div>
       ) : (
@@ -193,7 +228,8 @@ export default function Hero() {
         </div>
       </div>
 
-
+      {/* Floating Interactive Tweaks Editor */}
+      <TweaksPanel />
 
       {/* Scroll indicator */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 pointer-events-none">
