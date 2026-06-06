@@ -14,6 +14,8 @@ interface Member {
   status: "ACTIVE" | "STANDBY" | "VACANT";
   accentColor: string;
   hudStyle: "grid" | "radar" | "scanning" | "cyber" | "glitch";
+  clearance: string;
+  sector: string;
 }
 
 const members: Member[] = [
@@ -25,6 +27,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "var(--accent-color)", // Purple
     hudStyle: "cyber",
+    clearance: "LEVEL 5 (OVERLORD)",
+    sector: "HQ COMMAND",
   },
   {
     id: "shinigami",
@@ -34,6 +38,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "var(--cta-color)", // Magenta
     hudStyle: "radar",
+    clearance: "LEVEL 4 (SENIOR)",
+    sector: "BROADCAST",
   },
   {
     id: "veronica",
@@ -43,6 +49,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "#00f0ff", // Cyan
     hudStyle: "scanning",
+    clearance: "LEVEL 4 (SENIOR)",
+    sector: "MEDIA / CAST",
   },
   {
     id: "notgonnadie",
@@ -52,6 +60,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "#ffaa00", // Gold
     hudStyle: "grid",
+    clearance: "LEVEL 4 (SENIOR)",
+    sector: "SYS OPS",
   },
   {
     id: "tfxmonster",
@@ -61,6 +71,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "#39ff14", // Neon Green
     hudStyle: "cyber",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "COMMUNITY",
   },
   {
     id: "chikki",
@@ -70,6 +82,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "#ff0055", // Rose
     hudStyle: "radar",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "PUBLIC RELS",
   },
   {
     id: "ary",
@@ -79,6 +93,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "#00ffcc", // Mint
     hudStyle: "scanning",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "CONTENT PROD",
   },
   {
     id: "yegnis",
@@ -88,6 +104,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "#b829ff", // Electric Purple
     hudStyle: "grid",
+    clearance: "LEVEL 4 (SENIOR)",
+    sector: "MANAGEMENT",
   },
   {
     id: "ben",
@@ -97,6 +115,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "#0088ff", // Sky Blue
     hudStyle: "cyber",
+    clearance: "LEVEL 4 (SENIOR)",
+    sector: "MANAGEMENT",
   },
   {
     id: "gamingin",
@@ -106,6 +126,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "#ff7700", // Orange
     hudStyle: "radar",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "TEAM OPS",
   },
   {
     id: "adi",
@@ -115,6 +137,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "#00ff55", // Lime Green
     hudStyle: "scanning",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "TEAM OPS",
   },
   {
     id: "yash",
@@ -124,6 +148,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "#ff00bb", // Hot Pink
     hudStyle: "grid",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "TEAM OPS",
   },
   {
     id: "mahhen",
@@ -133,6 +159,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "#a8ff29", // Lime/Yellow
     hudStyle: "cyber",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "TEAM OPS",
   },
   {
     id: "raiden",
@@ -142,6 +170,8 @@ const members: Member[] = [
     status: "ACTIVE",
     accentColor: "#ff3333", // Red
     hudStyle: "radar",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "MODERATION",
   },
 ];
 
@@ -191,17 +221,17 @@ export default function MembersSection() {
       case "grid":
         return (
           <div className="absolute inset-0 flex items-center justify-center opacity-50 group-hover:opacity-85 transition-opacity duration-500">
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:14px_14px]" />
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:12px_12px]" />
             <div 
-              className="absolute w-20 h-20 border border-dashed rounded-full animate-[spin_25s_linear_infinite]"
+              className="absolute w-16 h-16 border border-dashed rounded-full animate-[spin_25s_linear_infinite]"
               style={{ borderColor: `${member.accentColor}30` }}
             />
             <div 
-              className="absolute w-12 h-12 border rounded-full"
-              style={{ borderColor: `${member.accentColor}15`, borderWidth: '2px' }}
+              className="absolute w-10 h-10 border rounded-full"
+              style={{ borderColor: `${member.accentColor}15`, borderWidth: '1.5px' }}
             />
-            <div className="absolute top-3 left-3 text-[7px] font-mono opacity-30" style={{ color: member.accentColor }}>[SYS.LOC.{member.code.replace('OP-', '')}]</div>
-            <div className="absolute bottom-3 right-3 text-[7px] font-mono opacity-30" style={{ color: member.accentColor }}>GRID_OK</div>
+            <div className="absolute top-2.5 left-2.5 text-[6px] font-mono opacity-25" style={{ color: member.accentColor }}>[SYS.LOC.{member.code.replace('OP-', '')}]</div>
+            <div className="absolute bottom-2.5 right-2.5 text-[6px] font-mono opacity-25" style={{ color: member.accentColor }}>GRID_OK</div>
           </div>
         );
       case "radar":
@@ -209,7 +239,7 @@ export default function MembersSection() {
           <div className="absolute inset-0 flex items-center justify-center opacity-50 group-hover:opacity-85 transition-opacity duration-500">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.01)_0%,transparent_70%)]" />
             <div 
-              className="absolute w-24 h-24 border rounded-full flex items-center justify-center"
+              className="absolute w-20 h-20 border rounded-full flex items-center justify-center"
               style={{ borderColor: `${member.accentColor}20` }}
             >
               <div 
@@ -219,40 +249,38 @@ export default function MembersSection() {
                 }}
               />
             </div>
-            <div className="absolute w-8 h-8 border border-dotted rounded-full" style={{ borderColor: `${member.accentColor}25` }} />
-            <div className="absolute top-3 right-3 text-[7px] font-mono opacity-30" style={{ color: member.accentColor }}>SCAN_SWP_{member.code.replace('OP-', '')}</div>
+            <div className="absolute w-7 h-7 border border-dotted rounded-full" style={{ borderColor: `${member.accentColor}25` }} />
+            <div className="absolute top-2.5 right-2.5 text-[6px] font-mono opacity-30" style={{ color: member.accentColor }}>SCAN_SWP_{member.code.replace('OP-', '')}</div>
           </div>
         );
       case "scanning":
         return (
           <div className="absolute inset-0 flex items-center justify-center opacity-50 group-hover:opacity-85 transition-opacity duration-500">
-            <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.4)_50%,rgba(255,255,255,0.02)_50%)] bg-[size:100%_3px]" />
+            <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.4)_50%,rgba(255,255,255,0.015)_50%)] bg-[size:100%_2px]" />
             <div 
-              className="absolute w-full h-[2px] top-0 animate-[bounce_4s_infinite]"
+              className="absolute w-full h-[1.5px] top-0 animate-[bounce_4s_infinite]"
               style={{ 
                 background: `linear-gradient(90deg, transparent 15%, ${member.accentColor} 50%, transparent 85%)`,
-                boxShadow: `0 0 8px ${member.accentColor}`
+                boxShadow: `0 0 6px ${member.accentColor}`
               }}
             />
-            <div className="w-5 h-5 absolute flex items-center justify-center">
-              <div className="w-full h-[1px] absolute" style={{ backgroundColor: `${member.accentColor}40` }} />
-              <div className="h-full w-[1px] absolute" style={{ backgroundColor: `${member.accentColor}40` }} />
+            <div className="w-4 h-4 absolute flex items-center justify-center">
+              <div className="w-full h-[1px] absolute" style={{ backgroundColor: `${member.accentColor}30` }} />
+              <div className="h-full w-[1px] absolute" style={{ backgroundColor: `${member.accentColor}30` }} />
             </div>
-            <div className="absolute top-3 left-3 text-[7px] font-mono opacity-30" style={{ color: member.accentColor }}>SCANNING_SEC</div>
           </div>
         );
       case "cyber":
       default:
         return (
           <div className="absolute inset-0 flex items-center justify-center opacity-50 group-hover:opacity-85 transition-opacity duration-500">
-            <div className="absolute w-[80%] h-[80%] border border-dashed rounded-lg" style={{ borderColor: `${member.accentColor}15` }} />
-            <div className="absolute top-6 left-6 w-3 h-3 border-t border-l" style={{ borderColor: member.accentColor }} />
-            <div className="absolute top-6 right-6 w-3 h-3 border-t border-r" style={{ borderColor: member.accentColor }} />
-            <div className="absolute bottom-6 left-6 w-3 h-3 border-b border-l" style={{ borderColor: member.accentColor }} />
-            <div className="absolute bottom-6 right-6 w-3 h-3 border-b border-r" style={{ borderColor: member.accentColor }} />
-            <div className="text-center font-heading tracking-widest text-[8px] scale-90 opacity-50" style={{ color: member.accentColor }}>
-              <p className="font-bold">TACTICAL_HUD</p>
-              <p className="text-[6px] opacity-75 mt-1 font-mono">{member.code}</p>
+            <div className="absolute w-[75%] h-[75%] border border-dashed rounded-lg" style={{ borderColor: `${member.accentColor}12` }} />
+            <div className="absolute top-4 left-4 w-2.5 h-2.5 border-t border-l" style={{ borderColor: member.accentColor }} />
+            <div className="absolute top-4 right-4 w-2.5 h-2.5 border-t border-r" style={{ borderColor: member.accentColor }} />
+            <div className="absolute bottom-4 left-4 w-2.5 h-2.5 border-b border-l" style={{ borderColor: member.accentColor }} />
+            <div className="absolute bottom-4 right-4 w-2.5 h-2.5 border-b border-r" style={{ borderColor: member.accentColor }} />
+            <div className="text-center font-heading tracking-widest text-[7px] scale-90 opacity-40" style={{ color: member.accentColor }}>
+              <p className="font-mono">{member.code}</p>
             </div>
           </div>
         );
@@ -371,62 +399,81 @@ function MemberCard({ member, getHudPlaceholder }: MemberCardProps) {
         style={{ filter: 'drop-shadow(0 0 3px var(--accent-color))' }}
       />
 
-      {/* Dossier Image Container (Notch clipped, aspect-5/6 is smaller and tighter) */}
-      <div 
-        className="aspect-[5/6] bg-gradient-to-b from-[#0a0215] to-[#120524] relative overflow-hidden z-10 transition-colors duration-500"
-        style={{
-          clipPath: "url(#member-card-clip)",
-          WebkitClipPath: "url(#member-card-clip)",
-        }}
-      >
-        {/* Holographic scanning overlay lines */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-purple-500/5 to-cyan-500/5 mix-blend-overlay" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(var(--accent-color-rgb),0.06)_0%,transparent_80%)]" />
+      {/* Image & overlap button wrapped in a relative wrapper for absolute layout stability */}
+      <div className="relative overflow-visible">
+        {/* Dossier Image Container (aspect-4/3 is smaller and shorter) */}
+        <div 
+          className="aspect-[4/3] bg-gradient-to-b from-[#0a0215] to-[#120524] relative overflow-hidden z-10 transition-colors duration-500"
+          style={{
+            clipPath: "url(#member-card-clip)",
+            WebkitClipPath: "url(#member-card-clip)",
+          }}
+        >
+          {/* Holographic scanning overlay lines */}
+          <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-purple-500/5 to-cyan-500/5 mix-blend-overlay" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(var(--accent-color-rgb),0.06)_0%,transparent_80%)]" />
 
-        {/* Telemetry info */}
-        <div className="absolute top-2.5 right-2.5 flex items-center gap-1 font-mono text-[6px] text-gray-500 tracking-wider">
-          <span className="w-1.5 h-1.5 rounded-full animate-ping" style={{ backgroundColor: member.accentColor }} />
-          <span>{member.code}</span>
+          {/* Telemetry info */}
+          <div className="absolute top-2.5 right-2.5 flex items-center gap-1 font-mono text-[6px] text-gray-500 tracking-wider">
+            <span className="w-1.5 h-1.5 rounded-full animate-ping" style={{ backgroundColor: member.accentColor }} />
+            <span>{member.code}</span>
+          </div>
+
+          {/* Status */}
+          <div className="absolute top-2.5 left-2.5 font-mono text-[6px] font-bold tracking-widest animate-pulse" style={{ color: member.accentColor }}>
+            SYS_SEC_OK
+          </div>
+
+          {/* HUD Graphic visuals */}
+          {getHudPlaceholder(member)}
+
+          {/* Hover overlay */}
+          <div className="absolute inset-0 bg-[rgba(var(--accent-color-rgb),0.015)] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         </div>
 
-        {/* Status */}
-        <div className="absolute top-2.5 left-2.5 font-mono text-[6px] font-bold tracking-widest animate-pulse" style={{ color: member.accentColor }}>
-          SYS_SEC_OK
-        </div>
-
-        {/* HUD Graphic visuals */}
-        {getHudPlaceholder(member)}
-
-        {/* Hover overlay */}
-        <div className="absolute inset-0 bg-[rgba(var(--accent-color-rgb),0.015)] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        {/* Diagonal overlap arrow button (nestled in bottom-left notch, stays aligned on image bottom) */}
+        <button 
+          className="absolute left-[30%] bottom-0 -translate-x-1/2 translate-y-1/2 z-20 w-8 h-8 rounded-full flex items-center justify-center bg-[#0b0410] border border-[rgba(var(--accent-color-rgb),0.25)] text-gray-500 group-hover:text-white group-hover:border-[rgba(var(--accent-color-rgb),0.6)] group-hover:shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.4)] transition-all duration-500 cursor-pointer"
+        >
+          <svg 
+            className="w-3 h-3 transition-transform duration-500 group-hover:rotate-45" 
+            fill="none" 
+            viewBox="0 0 24 24" 
+            stroke="currentColor"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </button>
       </div>
 
-      {/* Diagonal overlap arrow button (nestled in bottom-left notch, scaled smaller) */}
-      <button 
-        className="absolute left-[30%] bottom-14 -translate-x-1/2 translate-y-1/2 z-20 w-9 h-9 rounded-full flex items-center justify-center bg-[#0b0410] border border-[rgba(var(--accent-color-rgb),0.25)] text-gray-500 group-hover:text-white group-hover:border-[rgba(var(--accent-color-rgb),0.6)] group-hover:shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.4)] transition-all duration-500 cursor-pointer"
-      >
-        <svg 
-          className="w-3.5 h-3.5 transition-transform duration-500 group-hover:rotate-45" 
-          fill="none" 
-          viewBox="0 0 24 24" 
-          stroke="currentColor"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-        </svg>
-      </button>
-
-      {/* Info Body */}
-      <div className="pt-5 pb-0.5 px-0.5 flex flex-col justify-end">
+      {/* Info Body (Opens up more vertical space for additional details) */}
+      <div className="pt-4 pb-0.5 px-0.5 flex flex-col justify-end">
         <h4 className="font-heading text-sm font-bold text-white tracking-wide transition-colors duration-300">
           {member.name}
         </h4>
         <p 
-          className="text-[8px] font-mono tracking-widest mt-1.5 uppercase transition-colors duration-300 truncate"
+          className="text-[8px] font-mono tracking-widest mt-1 uppercase transition-colors duration-300 truncate"
           style={{ color: `${member.accentColor}b0` }}
           title={member.role}
         >
           / {member.role} /
         </p>
+
+        {/* Custom Tactical Dossier Profile Details */}
+        <div className="mt-3.5 pt-2.5 border-t border-white/5 grid grid-cols-2 gap-2 text-[7px] font-mono text-gray-500 uppercase">
+          <div>
+            <span className="text-gray-600 block mb-0.5">Clearance</span>
+            <span className="text-white font-semibold transition-colors group-hover:text-[var(--accent-color)]" style={{ color: member.accentColor }}>
+              {member.clearance.replace('LEVEL ', 'L')}
+            </span>
+          </div>
+          <div>
+            <span className="text-gray-600 block mb-0.5">Division</span>
+            <span className="text-white font-semibold truncate block">
+              {member.sector}
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );
