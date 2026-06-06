@@ -7,7 +7,7 @@ import { useCyberTheme } from "@/lib/CyberThemeContext";
 import dynamic from "next/dynamic";
 import TweaksPanel from "./TweaksPanel";
 
-const CyberNinjaScene = dynamic(() => import("./CyberNinjaScene"), { ssr: false });
+const TorchRevealScene = dynamic(() => import("./TorchRevealScene"), { ssr: false });
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -83,9 +83,9 @@ export default function Hero() {
         className="absolute inset-0 z-[5] bg-[#050008] pointer-events-none"
       />
 
-      {/* 3D Cyber Ninja Canvas Backdrop */}
+      {/* Interactive Torch Reveal Backdrop */}
       {graphicsMode !== "eco" ? (
-        <CyberNinjaScene />
+        <TorchRevealScene />
       ) : (
         <div className="absolute inset-0 bg-[#0c0108] flex items-center justify-center overflow-hidden" style={{ zIndex: 0 }}>
           {/* Cyber grid lines */}
