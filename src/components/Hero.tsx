@@ -98,31 +98,25 @@ export default function Hero() {
             className="w-full h-full"
             onLoad={(spline: any) => {
               if (spline && spline.scene) {
-                const targetTokens = ["home", "ai", "web3", "motion", "ui", "3d", "library", "cases", "resources"];
-                const phrases = [
-                  "building experiences",
-                  "lets talk",
-                  "get started",
-                  "gets started",
-                  "crafting awsome",
-                  "crafting awesome",
-                  "awsome stories",
-                  "awesome stories",
+                const keywords = [
+                  "we`re building",
+                  "experiences",
+                  "let's talk",
                   "contact us",
+                  "crafting",
                   "library",
                   "resources",
-                  "cases"
+                  "cases",
+                  "web3",
+                  "motion"
                 ];
 
                 spline.scene.traverse((child: any) => {
                   if (child.name) {
                     const lower = child.name.toLowerCase();
-                    const hasPhrase = phrases.some((p: string) => lower.includes(p));
-                    
-                    const tokens = lower.split(/[\s_\-\/\\()]/);
-                    const hasToken = tokens.some((t: string) => targetTokens.includes(t));
+                    const shouldHide = keywords.some((k: string) => lower.includes(k));
 
-                    if (hasPhrase || hasToken) {
+                    if (shouldHide) {
                       child.visible = false;
                       console.log("Hidden Spline object:", child.name);
                     }
