@@ -7,7 +7,14 @@ import { useCyberTheme } from "@/lib/CyberThemeContext";
 import dynamic from "next/dynamic";
 import TweaksPanel from "./TweaksPanel";
 
-const TorchRevealScene = dynamic(() => import("./TorchRevealScene"), { ssr: false });
+const Spline = dynamic(() => import("@splinetool/react-spline"), {
+  ssr: false,
+  loading: () => (
+    <div className="absolute inset-0 bg-[#050008] flex items-center justify-center z-0">
+      <div className="w-8 h-8 rounded-full border border-t-[var(--accent-color)] border-r-transparent border-b-transparent border-l-transparent animate-spin" />
+    </div>
+  ),
+});
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -83,9 +90,14 @@ export default function Hero() {
         className="absolute inset-0 z-[5] bg-[#050008] pointer-events-none"
       />
 
-      {/* Interactive Torch Reveal Backdrop */}
+      {/* 3D Spline Backdrop */}
       {graphicsMode !== "eco" ? (
-        <TorchRevealScene />
+        <div className="absolute inset-0 z-0 w-full h-full flex items-center justify-center opacity-85 pointer-events-auto">
+          <Spline
+            scene="https://prod.spline.design/93IFXe035BP7CKWU/scene.splinecode"
+            className="w-full h-full"
+          />
+        </div>
       ) : (
         <div className="absolute inset-0 bg-[#0c0108] flex items-center justify-center overflow-hidden" style={{ zIndex: 0 }}>
           {/* Cyber grid lines */}
