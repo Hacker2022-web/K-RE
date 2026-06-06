@@ -1,12 +1,57 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCyberTheme } from "@/lib/CyberThemeContext";
 import dynamic from "next/dynamic";
 import TweaksPanel from "./TweaksPanel";
 import CyberBackground from "./CyberBackground";
+
+function ScrambleText({ text, delay = 0, duration = 0.8 }: { text: string; delay?: number; duration?: number }) {
+  const [displayText, setDisplayText] = useState("");
+  const chars = "!@#$%^&*()_+~`|}{[]:;?><,./-=XYZ0123456789";
+
+  useEffect(() => {
+    let timeoutId: any;
+    let intervalId: any;
+    
+    const startScramble = () => {
+      let frame = 0;
+      const totalFrames = duration * 60;
+      
+      intervalId = setInterval(() => {
+        frame++;
+        const progress = frame / totalFrames;
+        
+        if (progress >= 1.0) {
+          setDisplayText(text);
+          clearInterval(intervalId);
+        } else {
+          const scrambled = text.split("").map((char, index) => {
+            if (char === " " || char === "\n") return char;
+            if (index / text.length < progress) {
+              return text[index];
+            }
+            return chars[Math.floor(Math.random() * chars.length)];
+          }).join("");
+          setDisplayText(scrambled);
+        }
+      }, 1000 / 60);
+    };
+
+    timeoutId = setTimeout(() => {
+      startScramble();
+    }, delay * 1000);
+
+    return () => {
+      clearTimeout(timeoutId);
+      clearInterval(intervalId);
+    };
+  }, [text, delay, duration]);
+
+  return <>{displayText}</>;
+}
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -142,7 +187,7 @@ export default function Hero() {
             {heroLines.map((line, idx) => (
               <span key={idx} className="block overflow-hidden">
                 <span className={`word inline-block ${idx === 1 ? "gradient-text" : "text-white"}`}>
-                  {line}
+                  <ScrambleText text={line} delay={0.4 + idx * 0.2} />
                 </span>
               </span>
             ))}

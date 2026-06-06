@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCyberTheme } from "@/lib/CyberThemeContext";
 import { useAuth } from "@/lib/AuthContext";
+import { useCyberAudio } from "@/lib/CyberAudioContext";
 import Link from "next/link";
 
 interface NavLink {
@@ -81,6 +82,7 @@ const navLinks: NavLink[] = [
 export default function Navbar() {
   const { navStyle } = useCyberTheme();
   const { user, logout } = useAuth();
+  const { isMuted, setIsMuted, playClick, playSelect } = useCyberAudio();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -176,7 +178,11 @@ export default function Navbar() {
             {navLinks.map((link) => (
               <button
                 key={link.label}
-                onClick={() => scrollTo(link.href)}
+                onMouseEnter={playClick}
+                onClick={() => {
+                  playSelect();
+                  scrollTo(link.href);
+                }}
                 className={`relative px-4 py-2 text-xs font-heading tracking-[0.2em] uppercase text-gray-400 hover:text-white transition-all duration-300 group cursor-pointer flex items-center justify-center ${
                   scrolled 
                     ? "w-10 h-10 rounded-full bg-[rgba(10,5,20,0.6)] border border-white/5 hover:border-[rgba(var(--accent-color-rgb),0.3)] shadow-[inset_0_0_10px_rgba(255,255,255,0.02)]" 
@@ -206,6 +212,35 @@ export default function Navbar() {
 
           {/* CTA & Mobile trigger */}
           <div className="flex items-center gap-4">
+            {/* Audio Synth Equalizer Mute/Unmute Toggle */}
+            <button
+              onClick={() => {
+                const targetMute = !isMuted;
+                setIsMuted(targetMute);
+                if (!targetMute) {
+                  // Play dynamic sound upon unmute confirmation
+                  setTimeout(() => playSelect(), 50);
+                }
+              }}
+              onMouseEnter={playClick}
+              className="w-10 h-10 rounded-full flex items-center justify-center border border-white/5 hover:border-[rgba(var(--accent-color-rgb),0.25)] bg-[rgba(10,5,20,0.65)] hover:bg-[rgba(var(--accent-color-rgb),0.05)] cursor-pointer transition-all duration-300 shadow-[inset_0_0_10px_rgba(255,255,255,0.02)]"
+              title={isMuted ? "Unmute Tactical Ambience" : "Mute Ambience"}
+            >
+              {isMuted ? (
+                <svg className="w-4.5 h-4.5 text-gray-500 hover:text-gray-300 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+              ) : (
+                <div className="flex items-end gap-[3px] h-3.5">
+                  <span className="w-[2.5px] h-2.5 bg-[var(--accent-color)] rounded-full animate-[bounce_0.9s_infinite]" style={{ animationDelay: '0.1s' }} />
+                  <span className="w-[2.5px] h-3.5 bg-[var(--accent-color)] rounded-full animate-[bounce_0.7s_infinite]" style={{ animationDelay: '0.3s' }} />
+                  <span className="w-[2.5px] h-1.5 bg-[var(--accent-color)] rounded-full animate-[bounce_0.8s_infinite]" style={{ animationDelay: '0s' }} />
+                  <span className="w-[2.5px] h-3 bg-[var(--accent-color)] rounded-full animate-[bounce_0.6s_infinite]" style={{ animationDelay: '0.2s' }} />
+                </div>
+              )}
+            </button>
+
             {user ? (
               <div className="relative flex items-center gap-4" ref={dropdownRef}>
                 <Link

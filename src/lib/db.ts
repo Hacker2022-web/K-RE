@@ -166,7 +166,9 @@ export async function readDb(): Promise<DbSchema> {
       
       // If we modified or filled defaults, or have old database records, force-migrate Firestore
       const hasOldMerch = data.merchandise && data.merchandise.some((m: any) => m.id === "hd-champ" || m.id === "ts-cyber" || m.image.includes("/merch/tee.png"));
-      if (hasOldMerch || !data.tournaments || !data.merchandise || data.totalRevenue === undefined || !data.coupons) {
+      const isOutdatedMerch = data.merchandise && data.merchandise.length < defaultMerchandise.length;
+      const isMissingCategory = data.merchandise && data.merchandise.some((m: any) => !m.category);
+      if (hasOldMerch || isOutdatedMerch || isMissingCategory || !data.tournaments || !data.merchandise || data.totalRevenue === undefined || !data.coupons) {
         dbState.merchandise = defaultMerchandise;
         await setDoc(docRef, dbState);
       }

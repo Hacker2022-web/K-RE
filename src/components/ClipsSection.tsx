@@ -22,71 +22,7 @@ const clips = [
     duration: "0:15",
     videoUrl: "https://youtube.com/shorts/DID3NEMkV1E",
     thumbnailUrl: "https://img.youtube.com/vi/DID3NEMkV1E/hqdefault.jpg"
-  },
-  { 
-    title: "Ace Clutch Round", 
-    player: "KØRE | Stryker", 
-    views: "245K", 
-    duration: "0:32",
-    videoUrl: "https://www.youtube.com/watch?v=MXtfqJG295o",
-    thumbnailUrl: "https://img.youtube.com/vi/MXtfqJG295o/hqdefault.jpg"
-  },
-  { 
-    title: "Ninja Defuse", 
-    player: "KØRE | Vex", 
-    views: "189K", 
-    duration: "0:28",
-    videoUrl: "https://www.youtube.com/watch?v=MXtfqJG295o",
-    thumbnailUrl: "https://img.youtube.com/vi/MXtfqJG295o/hqdefault.jpg"
-  },
-  { 
-    title: "4K Retake", 
-    player: "KØRE | Phoenix", 
-    views: "312K", 
-    duration: "0:45",
-    videoUrl: "https://www.youtube.com/watch?v=MXtfqJG295o",
-    thumbnailUrl: "https://img.youtube.com/vi/MXtfqJG295o/hqdefault.jpg"
-  },
-  { 
-    title: "Operator God", 
-    player: "KØRE | Shadow", 
-    views: "178K", 
-    duration: "0:38",
-    videoUrl: "https://www.youtube.com/watch?v=MXtfqJG295o",
-    thumbnailUrl: "https://img.youtube.com/vi/MXtfqJG295o/hqdefault.jpg"
-  },
-  { 
-    title: "Team Ace", 
-    player: "KØRE | Squad", 
-    views: "423K", 
-    duration: "0:55",
-    videoUrl: "https://www.youtube.com/watch?v=MXtfqJG295o",
-    thumbnailUrl: "https://img.youtube.com/vi/MXtfqJG295o/hqdefault.jpg"
-  },
-  { 
-    title: "Clutch 1v3", 
-    player: "KØRE | Stryker", 
-    views: "156K", 
-    duration: "0:25",
-    videoUrl: "https://www.youtube.com/watch?v=MXtfqJG295o",
-    thumbnailUrl: "https://img.youtube.com/vi/MXtfqJG295o/hqdefault.jpg"
-  },
-  { 
-    title: "Wallbang Triple", 
-    player: "KØRE | Vex", 
-    views: "98K", 
-    duration: "0:20",
-    videoUrl: "https://www.youtube.com/watch?v=MXtfqJG295o",
-    thumbnailUrl: "https://img.youtube.com/vi/MXtfqJG295o/hqdefault.jpg"
-  },
-  { 
-    title: "Post-Plant God", 
-    player: "KØRE | Phoenix", 
-    views: "267K", 
-    duration: "0:42",
-    videoUrl: "https://www.youtube.com/watch?v=MXtfqJG295o",
-    thumbnailUrl: "https://img.youtube.com/vi/MXtfqJG295o/hqdefault.jpg"
-  },
+  }
 ];
 
 export default function ClipsSection() {
@@ -160,7 +96,7 @@ export default function ClipsSection() {
 
       {/* Left Margin Blur Overlay (z-index 20: Blurs cards passing under it, leaves title z-30 untouched) */}
       <div 
-        className="absolute left-0 top-0 bottom-0 w-[310px] bg-gradient-to-r from-[#050008] via-[#050008]/85 to-transparent backdrop-blur-md pointer-events-none z-20"
+        className="absolute left-0 top-0 bottom-0 w-[310px] sm:w-[380px] lg:w-[480px] bg-gradient-to-r from-[#050008] via-[#050008]/85 to-transparent backdrop-blur-md pointer-events-none z-20"
         style={{
           maskImage: "linear-gradient(to right, black 70%, transparent 100%)",
           WebkitMaskImage: "linear-gradient(to right, black 70%, transparent 100%)"
@@ -171,8 +107,7 @@ export default function ClipsSection() {
       <div className="h-full flex items-center" style={{ paddingTop: "100px" }}>
         <div 
           ref={trackRef} 
-          className="flex gap-6 px-4 will-change-transform z-10" 
-          style={{ paddingLeft: "330px" }}
+          className="flex gap-6 px-4 pl-[330px] sm:pl-[400px] lg:pl-[500px] will-change-transform z-10" 
         >
           {clips.map((clip, i) => (
             <div

@@ -395,3 +395,154 @@ body.perf-mode .btn-primary:hover {
 body.perf-mode .btn-secondary:hover {
   box-shadow: 0 0 12px rgba(var(--accent-color-rgb), 0.18), inset 0 0 12px rgba(var(--accent-color-rgb), 0.025);
 }
+
+/* ==============================================
+   TACTICAL HUD & AESTHETIC UPGRADES
+   ============================================== */
+
+/* Laser Scan Sweeper */
+.laser-scan-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.laser-scan-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 10%, var(--accent-color) 50%, transparent 90%);
+  box-shadow: 0 0 8px var(--accent-color);
+  opacity: 0;
+  z-index: 15;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.group:hover .laser-scan-line,
+.glass-card:hover .laser-scan-line {
+  opacity: 0.7;
+  animation: laser-sweep 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes laser-sweep {
+  0% {
+    top: -5%;
+  }
+  50% {
+    top: 105%;
+  }
+  100% {
+    top: -5%;
+  }
+}
+
+/* Retro CRT Terminal Scanlines */
+.crt-screen {
+  position: relative;
+  overflow: hidden;
+}
+
+.crt-screen::before {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(rgba(18, 10, 36, 0) 50%, rgba(5, 0, 15, 0.35) 50%), 
+              linear-gradient(90deg, rgba(255, 0, 85, 0.03), rgba(0, 243, 255, 0.02), rgba(168, 85, 247, 0.03));
+  z-index: 30;
+  background-size: 100% 4px, 6px 100%;
+  pointer-events: none;
+}
+
+.crt-screen::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: rgba(18, 16, 16, 0.1);
+  opacity: 0;
+  z-index: 30;
+  pointer-events: none;
+  animation: crt-flicker 0.15s infinite;
+}
+
+@keyframes crt-flicker {
+  0% { opacity: 0.27; }
+  50% { opacity: 0.22; }
+  100% { opacity: 0.25; }
+}
+
+/* Scrambled Glitch Headings */
+.glitch-text {
+  position: relative;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #050008;
+}
+
+.glitch-text::before {
+  left: 2px;
+  text-shadow: -1px 0 #ff0055;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim-1 5s infinite linear alternate-reverse;
+}
+
+.glitch-text::after {
+  left: -2px;
+  text-shadow: -1px 0 #00f3ff, 0 1px #00f3ff;
+  clip: rect(85px, 450px, 140px, 0);
+  animation: glitch-anim-2 5s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim-1 {
+  0% { clip: rect(20px, 9999px, 66px, 0); }
+  10% { clip: rect(40px, 9999px, 5px, 0); }
+  20% { clip: rect(80px, 9999px, 85px, 0); }
+  30% { clip: rect(5px, 9999px, 45px, 0); }
+  40% { clip: rect(90px, 9999px, 120px, 0); }
+  50% { clip: rect(35px, 9999px, 80px, 0); }
+  60% { clip: rect(110px, 9999px, 15px, 0); }
+  70% { clip: rect(50px, 9999px, 95px, 0); }
+  80% { clip: rect(25px, 9999px, 35px, 0); }
+  90% { clip: rect(70px, 9999px, 105px, 0); }
+  100% { clip: rect(15px, 9999px, 55px, 0); }
+}
+
+@keyframes glitch-anim-2 {
+  0% { clip: rect(85px, 9999px, 5px, 0); }
+  10% { clip: rect(15px, 9999px, 105px, 0); }
+  20% { clip: rect(50px, 9999px, 35px, 0); }
+  30% { clip: rect(110px, 9999px, 95px, 0); }
+  40% { clip: rect(35px, 9999px, 15px, 0); }
+  50% { clip: rect(90px, 9999px, 80px, 0); }
+  60% { clip: rect(5px, 9999px, 120px, 0); }
+  70% { clip: rect(80px, 9999px, 45px, 0); }
+  80% { clip: rect(40px, 9999px, 85px, 0); }
+  90% { clip: rect(20px, 9999px, 5px, 0); }
+  100% { clip: rect(66px, 9999px, 55px, 0); }
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+

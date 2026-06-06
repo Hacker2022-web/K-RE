@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useCyberAudio } from "@/lib/CyberAudioContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -389,10 +390,21 @@ interface MemberCardProps {
 }
 
 function MemberCard({ member, getHudPlaceholder }: MemberCardProps) {
+  const { playClick } = useCyberAudio();
   return (
     <div 
-      className="glass-card rounded-2xl p-4 border border-white/5 bg-[rgba(20,10,40,0.35)] flex flex-col justify-between group transform hover:-translate-y-2 hover:scale-[1.02] hover:border-[rgba(var(--accent-color-rgb),0.25)] hover:shadow-[0_0_30px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out overflow-visible relative"
+      onMouseEnter={playClick}
+      className="glass-card rounded-2xl p-4 border border-white/5 bg-[rgba(20,10,40,0.35)] flex flex-col justify-between group transform hover:-translate-y-2 hover:scale-[1.02] hover:border-[rgba(var(--accent-color-rgb),0.25)] hover:shadow-[0_0_30px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out overflow-visible relative laser-scan-container"
     >
+      {/* Laser Scanning line effect */}
+      <div 
+        className="laser-scan-line" 
+        style={{ 
+          background: `linear-gradient(90deg, transparent 10%, ${member.accentColor} 50%, transparent 90%)`, 
+          boxShadow: `0 0 8px ${member.accentColor}` 
+        }} 
+      />
+
       {/* Top neon indicator line */}
       <div 
         className="absolute top-0 left-10 right-10 h-[1.5px] bg-gradient-to-r from-transparent via-[var(--accent-color)] to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500" 

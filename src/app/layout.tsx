@@ -7,6 +7,7 @@ import ScrollProgressBar from "@/components/ScrollProgressBar";
 import { CyberThemeProvider } from "@/lib/CyberThemeContext";
 import GraphicsModeClassSetter from "@/components/GraphicsModeClassSetter";
 import { AuthProvider } from "@/lib/AuthContext";
+import { CyberAudioProvider } from "@/lib/CyberAudioContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,14 +42,16 @@ export default function RootLayout({
     >
       <body className="bg-[#050008] text-white overflow-x-hidden">
         <CyberThemeProvider>
-          <AuthProvider>
-            <GraphicsModeClassSetter />
-            <CustomCursor />
-            <ScrollProgressBar />
-            <SmoothScrollProvider>
-              {children}
-            </SmoothScrollProvider>
-          </AuthProvider>
+          <CyberAudioProvider>
+            <AuthProvider>
+              <GraphicsModeClassSetter />
+              <CustomCursor />
+              <ScrollProgressBar />
+              <SmoothScrollProvider>
+                {children}
+              </SmoothScrollProvider>
+            </AuthProvider>
+          </CyberAudioProvider>
         </CyberThemeProvider>
       </body>
     </html>

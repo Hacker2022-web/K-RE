@@ -21,7 +21,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const { name, desc, price, code, image, color } = await request.json();
+    const { name, desc, price, code, image, category, color } = await request.json();
 
     if (!name || !price || !code) {
       return NextResponse.json({ error: "Name, price, and code are required." }, { status: 400 });
@@ -46,6 +46,7 @@ export async function POST(request: Request) {
       price: price.trim().startsWith("₹") ? price.trim() : `₹${price.trim()}`,
       code: code.trim().toUpperCase(),
       image: (image || "/merch/tee.png").trim(),
+      category: (category || "T-Shirts").trim(),
       color: (color || "from-gray-950 to-purple-950/20").trim()
     };
 

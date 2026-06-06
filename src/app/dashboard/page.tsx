@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/AuthContext";
+import { useCyberTheme } from "@/lib/CyberThemeContext";
+import { useCyberAudio } from "@/lib/CyberAudioContext";
 import Navbar from "@/components/Navbar";
 import ParticleField from "@/components/ParticleField";
 
@@ -194,10 +196,88 @@ const merchItems = [
 ];
 
 
+function StakingLoader({ method }: { method: "card" | "coupon" }) {
+  const [logs, setLogs] = useState<string[]>([]);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const stages = method === "card"
+      ? [
+          "INITIALIZING STAKING SEQUENCE...",
+          "ESTABLISHING ENCRYPTED SECURE INVOICE LINK...",
+          "HANDSHAKE PROTOCOL: STATUS 200 OK",
+          "VALIDATING TRANS-CHANNEL LEDGER DATA...",
+          "TRANSMITTING STAKE PACKETS: 100 INR...",
+          "WAITING FOR NODE CONFIRMATION...",
+          "SECURE LEDGER RECORD CREATED.",
+          "AUTHORIZING ENTRY CHANNEL..."
+        ]
+      : [
+          "DECRYPTING PROMO ACCREDITATION BYPASS...",
+          "VERIFYING ENCRYPTED ACCESS SIGNATURE...",
+          "CONTACTING CENTRAL SEC-REGISTRY...",
+          "VALIDATING SINGLE-USE BYPASS KEY...",
+          "BYPASS ACCREDITED: LEVEL 3 AUTHORIZED",
+          "CLEARING TOURNAMENT ENTRANCE STAKE...",
+          "ACCESS KEY REDEEMED."
+        ];
+
+    let logIndex = 0;
+    const logInterval = setInterval(() => {
+      if (logIndex < stages.length) {
+        setLogs((prev) => [...prev, `> ${stages[logIndex]}`]);
+        logIndex++;
+      } else {
+        clearInterval(logInterval);
+      }
+    }, 250);
+
+    const progressInterval = setInterval(() => {
+      setProgress((p) => {
+        if (p >= 100) {
+          clearInterval(progressInterval);
+          return 100;
+        }
+        return p + Math.floor(Math.random() * 18) + 6;
+      });
+    }, 120);
+
+    return () => {
+      clearInterval(logInterval);
+      clearInterval(progressInterval);
+    };
+  }, [method]);
+
+  const filledWidth = Math.floor(Math.min(progress, 100) / 5);
+  const progressBar = "█".repeat(filledWidth) + "░".repeat(20 - filledWidth);
+
+  return (
+    <div className="space-y-4 font-mono text-[10px] text-[var(--accent-color)] text-glow-accent p-4 bg-black/60 border border-[rgba(var(--accent-color-rgb),0.3)] rounded-xl crt-screen select-text">
+      <div className="h-32 overflow-y-auto space-y-1.5 scrollbar-none">
+        {logs.map((log, i) => (
+          <div key={i} className="leading-relaxed">{log}</div>
+        ))}
+        {progress < 100 && <div className="animate-pulse inline-block">_</div>}
+      </div>
+      
+      <div className="border-t border-white/5 pt-3 flex flex-col gap-1">
+        <div className="flex justify-between text-[8px] uppercase tracking-wider text-gray-500 font-bold">
+          <span>LEDGER SYNC IN PROGRESS</span>
+          <span>{Math.min(progress, 100)}%</span>
+        </div>
+        <div className="text-[9px] tracking-tight">{progressBar}</div>
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { user, loading, logout, updateOnboarding, refreshSession } = useAuth();
   const router = useRouter();
+  const { setAccentColor } = useCyberTheme();
+  const { playClick, playSelect, playWarning } = useCyberAudio();
   const [activeTab, setActiveTab] = useState<"home" | "directory" | "team" | "merch" | "tournaments" | "admin">("home");
+  
   // Onboarding states
   const [discordCheckbox, setDiscordCheckbox] = useState(false);
   const [instagramCheckbox, setInstagramCheckbox] = useState(false);
@@ -210,6 +290,18 @@ export default function Dashboard() {
   const [obUsername, setObUsername] = useState("");
   const [onboardingError, setOnboardingError] = useState("");
   const [onboardingSubmitting, setOnboardingSubmitting] = useState(false);
+
+  // Sync page accent theme dynamically with selected Valorant Agent
+  useEffect(() => {
+    const agent = user?.gameInfo?.mainAgent || obAgent;
+    if (agent) {
+      if (agent === "Jett") setAccentColor("cyan");
+      else if (agent === "Viper") setAccentColor("green");
+      else if (agent === "Reyna") setAccentColor("purple");
+      else if (agent === "Phoenix") setAccentColor("amber");
+      else if (["Raze", "Neon", "Fade", "Clove", "Gekko", "Breach", "Sova", "Sage"].includes(agent)) setAccentColor("magenta");
+    }
+  }, [user?.gameInfo?.mainAgent, obAgent, setAccentColor]);
 
   // Dynamic Merchandise & Tournaments
   const [merchList, setMerchList] = useState<any[]>([]);
@@ -258,7 +350,41 @@ export default function Dashboard() {
   const [mPrice, setMPrice] = useState("");
   const [mCode, setMCode] = useState("");
   const [mImage, setMImage] = useState("/merch/tee.png");
+  const [mCategory, setMCategory] = useState("T-Shirts");
   const [mColor, setMColor] = useState("from-gray-950 to-purple-950/20");
+
+  // Store Lockdown States
+  const [storeCountdown, setStoreCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [storeShake, setStoreShake] = useState(false);
+  const [storeDeniedVisible, setStoreDeniedVisible] = useState(false);
+
+  useEffect(() => {
+    const targetDate = new Date("2026-06-15T18:00:00+05:30").getTime();
+    const updateTimer = () => {
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+      if (diff <= 0) {
+        setStoreCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      setStoreCountdown({ days, hours, minutes, seconds });
+    };
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleStoreLockClick = () => {
+    playWarning();
+    setStoreShake(true);
+    setStoreDeniedVisible(true);
+    setTimeout(() => setStoreShake(false), 500);
+    setTimeout(() => setStoreDeniedVisible(false), 3000);
+  };
 
   useEffect(() => {
     if (user && !obUsername) {
@@ -749,6 +875,22 @@ export default function Dashboard() {
     }
   };
 
+  const handleMerchImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 200 * 1024) {
+      alert("Image size exceeds 200KB limit. Please optimize or choose a smaller image.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (reader.result) {
+        setMImage(reader.result as string);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleAdminCreateMerch = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -761,6 +903,7 @@ export default function Dashboard() {
           price: mPrice,
           code: mCode,
           image: mImage,
+          category: mCategory,
           color: mColor,
         }),
       });
@@ -770,6 +913,8 @@ export default function Dashboard() {
         setMDesc("");
         setMPrice("");
         setMCode("");
+        setMImage("/merch/tee.png");
+        setMCategory("T-Shirts");
         loadAdminData();
         fetchMerch();
       } else {
@@ -1190,6 +1335,67 @@ export default function Dashboard() {
                     </div>
                   )}
                 </div>
+
+                {/* Holographic Agent Dossier Card */}
+                {user.gameInfo?.mainAgent && (
+                  <div className="glass rounded-xl p-6 border border-[rgba(var(--accent-color-rgb),0.25)] bg-gradient-to-br from-[#0e021a]/60 to-[#050008] relative overflow-hidden flex flex-col md:flex-row gap-6 items-center">
+                    {/* faint blueprint background grid */}
+                    <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.01)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.01)_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none" />
+                    
+                    {/* Holographic sweep overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[rgba(var(--accent-color-rgb),0.02)] to-transparent animate-[laser-sweep_5s_linear_infinite] pointer-events-none" />
+                    
+                    {/* Agent portrait */}
+                    <div className="relative w-40 h-40 shrink-0 bg-gradient-to-t from-[rgba(var(--accent-color-rgb),0.06)] to-transparent rounded-2xl border border-white/5 flex items-center justify-center overflow-hidden group">
+                      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(var(--accent-color-rgb),0.12)_0%,transparent_70%)]" />
+                      {agentData[user.gameInfo.mainAgent] ? (
+                        <img
+                          src={agentData[user.gameInfo.mainAgent].portrait}
+                          alt={user.gameInfo.mainAgent}
+                          className="h-[110%] object-contain mt-2 scale-100 group-hover:scale-105 transition-transform duration-500 z-10 pointer-events-none"
+                        />
+                      ) : (
+                        <span className="text-4xl font-heading font-black opacity-10">KØRE</span>
+                      )}
+                    </div>
+                    
+                    {/* Dossier contents */}
+                    <div className="flex-1 w-full space-y-3 relative z-10">
+                      <div>
+                        <span className="text-[8px] font-heading tracking-[0.3em] text-[var(--accent-color)] uppercase text-glow-accent">
+                          / Operative Identity Dossier /
+                        </span>
+                        <h4 className="text-xl font-heading font-black text-white mt-1 uppercase tracking-wider flex items-center gap-2">
+                          <span>AGENT SYNC: {user.gameInfo.mainAgent}</span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-ping" />
+                        </h4>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-4 text-[10px] font-mono border-t border-b border-white/5 py-3 text-gray-400">
+                        <div>
+                          <span className="text-gray-500 block mb-0.5">Tactical Class</span>
+                          <span className="text-white font-semibold uppercase">{user.gameInfo.favoriteClass}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500 block mb-0.5">Authorization Code</span>
+                          <span className="text-white font-semibold">{user.id.substring(0, 8).toUpperCase()}-OP</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500 block mb-0.5">Identity Lock Tag</span>
+                          <span className="text-[var(--accent-color)] font-semibold">{user.gameInfo.gameTag}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500 block mb-0.5">Sector Allocation</span>
+                          <span className="text-white font-semibold">GRID SECTOR {user.gameInfo.platform}</span>
+                        </div>
+                      </div>
+                      
+                      <div className="text-[10px] text-gray-500 leading-relaxed font-sans">
+                        <strong className="text-gray-400">Bio telemetry:</strong> {user.gameInfo.bio || "No custom tactical bio registered in system databases."}
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Active Squad full-width cards if team exists */}
                 {!loadingTeam && teamInfo && (
@@ -1836,99 +2042,164 @@ export default function Dashboard() {
                   </p>
                 </div>
 
-                {/* Search / Filter Row */}
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/5 p-4 rounded-xl border border-white/5 mb-6">
-                  {/* Category Pills */}
-                  <div className="flex gap-1.5 overflow-x-auto w-full sm:w-auto scrollbar-none pb-2 sm:pb-0">
-                    {["All", "T-Shirts", "Hoodies", "Jackets", "Caps & Beanies", "Accessories"].map(cat => (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setSelectedCategory(cat)}
-                        className={`px-3 py-1.5 rounded-lg text-[9px] font-heading tracking-widest uppercase transition-all duration-300 cursor-pointer shrink-0 border ${
-                          selectedCategory === cat
-                            ? "bg-[rgba(var(--accent-color-rgb),0.1)] border-[var(--accent-color)] text-[var(--accent-color)] text-glow-accent"
-                            : "bg-black/20 border-white/10 text-gray-400 hover:text-white"
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Sorting dropdown */}
-                  <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                    <span className="text-[8px] font-heading font-bold tracking-wider text-gray-500 uppercase font-mono">SORT:</span>
-                    <select
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value)}
-                      className="bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-[9px] font-heading tracking-wider uppercase rounded-lg px-3 py-2 outline-none cursor-pointer transition-all duration-300"
+                {/* Lockdown Overlay Wrapper */}
+                <div className="relative">
+                  {/* Lockdown Overlay Panel */}
+                  <div 
+                    onClick={handleStoreLockClick}
+                    className="absolute inset-0 z-40 bg-black/60 backdrop-blur-[6px] rounded-2xl flex flex-col items-center justify-center p-6 border border-white/5 cursor-pointer"
+                  >
+                    <motion.div
+                      animate={storeShake ? { x: [-10, 10, -10, 10, -5, 5, -2, 2, 0] } : {}}
+                      transition={{ duration: 0.4 }}
+                      className={`w-full max-w-md p-8 rounded-2xl border ${
+                        storeShake 
+                          ? "border-red-500 bg-red-950/10 shadow-[0_0_50px_rgba(239,68,68,0.2)]" 
+                          : "border-[rgba(var(--accent-color-rgb),0.3)] bg-black/85 shadow-[0_0_50px_rgba(var(--accent-color-rgb),0.12)]"
+                      } relative overflow-hidden transition-all duration-300`}
                     >
-                      <option value="default" className="bg-[#0a0015]">DEFAULT</option>
-                      <option value="price-asc" className="bg-[#0a0015]">PRICE: LOW TO HIGH</option>
-                      <option value="price-desc" className="bg-[#0a0015]">PRICE: HIGH TO LOW</option>
-                      <option value="name-asc" className="bg-[#0a0015]">NAME: A-Z</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {(
-                    (merchList && merchList.length > 0 ? merchList : merchItems)
-                      .filter(item => selectedCategory === "All" || item.category === selectedCategory)
-                      .sort((a, b) => {
-                        if (sortBy === "price-asc") {
-                          const priceA = parseInt(a.price.replace(/[^\d]/g, ""));
-                          const priceB = parseInt(b.price.replace(/[^\d]/g, ""));
-                          return priceA - priceB;
-                        }
-                        if (sortBy === "price-desc") {
-                          const priceA = parseInt(a.price.replace(/[^\d]/g, ""));
-                          const priceB = parseInt(b.price.replace(/[^\d]/g, ""));
-                          return priceB - priceA;
-                        }
-                        if (sortBy === "name-asc") {
-                          return a.name.localeCompare(b.name);
-                        }
-                        return 0;
-                      })
-                  ).map((item, idx) => (
-                    <div key={idx} className="glass-card rounded-xl overflow-hidden border border-white/5 flex flex-col justify-between group">
-                      <div className={`aspect-square bg-gradient-to-br ${item.color} relative flex items-center justify-center overflow-hidden`}>
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent z-10" />
-                        {item.image ? (
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="w-full h-full object-cover scale-100 group-hover:scale-105 transition-all duration-500 z-0"
-                          />
-                        ) : (
-                          <span className="text-4xl font-heading font-black opacity-10 gradient-text z-0">KØRE</span>
-                        )}
-                        <div className="absolute top-3 left-3 z-20">
-                          <span className="text-[8px] font-heading tracking-wider uppercase px-2 py-0.5 rounded-full bg-black/40 border border-white/10 text-gray-300">
-                            EXCLUSIVE
-                          </span>
-                        </div>
+                      {/* Telemetry decoration */}
+                      <div className="absolute top-2 left-4 text-[7px] font-mono text-[var(--accent-color)] opacity-60">
+                        SYSTEM: SECURITY LOCKDOWN // PORTAL_OFFLINE
                       </div>
-                      
-                      <div className="p-4 flex flex-col justify-between flex-1 gap-3">
-                        <div>
-                          <h4 className="font-heading text-xs text-white font-semibold tracking-wider mb-1 line-clamp-1">{item.name}</h4>
-                          <p className="text-[10px] text-gray-500 line-clamp-2 h-7 font-sans leading-relaxed">{item.desc}</p>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-heading font-bold text-[var(--accent-color)]">{item.price}</span>
-                          <button
-                            onClick={() => handleOrderMerch(item)}
-                            className="px-3 py-1.5 bg-[rgba(var(--accent-color-rgb),0.1)] border border-[rgba(var(--accent-color-rgb),0.25)] hover:border-[var(--accent-color)] hover:bg-[rgba(var(--accent-color-rgb),0.2)] rounded font-heading text-[9px] text-[var(--accent-color)] tracking-wider text-glow-accent cursor-pointer transition-all duration-300"
+                      <div className="absolute top-2 right-4 text-[7px] font-mono text-[var(--accent-color)] opacity-60">
+                        SEC_ID: 9942
+                      </div>
+
+                      {/* Glowing Top Warning Denied Overlay */}
+                      <AnimatePresence>
+                        {storeDeniedVisible && (
+                          <motion.div
+                            initial={{ opacity: 0, y: -10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -10 }}
+                            className="absolute inset-x-0 top-0 bg-red-500/20 border-b border-red-500/40 py-2.5 text-center z-50 flex items-center justify-center gap-1.5"
                           >
-                            STAKE CREDITS
+                            <span className="text-[9px] font-heading font-bold text-red-400 uppercase tracking-widest">
+                              ⚠️ ACCESS LOCKDOWN // PRE-ORDERS OFFLINE
+                            </span>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                      {/* Lock icon */}
+                      <div className="w-14 h-14 rounded-full bg-[rgba(var(--accent-color-rgb),0.1)] border border-[rgba(var(--accent-color-rgb),0.2)] flex items-center justify-center mx-auto text-[var(--accent-color)] relative mb-4">
+                        <div className="absolute inset-0 rounded-full border border-[rgba(var(--accent-color-rgb),0.3)] animate-ping opacity-35" />
+                        <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                      </div>
+
+                      <div className="text-center space-y-2 mb-6">
+                        <h3 className="text-sm font-heading font-black text-white uppercase tracking-widest text-glow-accent">
+                          Coming Soon // Drop 01
+                        </h3>
+                        <p className="text-[9px] text-gray-400 font-sans max-w-xs mx-auto leading-relaxed">
+                          Portal transactions are currently locked. Launch sequence initiating soon. Join our Discord to secure access codes.
+                        </p>
+                      </div>
+
+                      {/* Countdown Board */}
+                      <div className="grid grid-cols-4 gap-2 text-center max-w-xs mx-auto mb-6">
+                        {[
+                          { value: storeCountdown.days, label: "DAYS" },
+                          { value: storeCountdown.hours, label: "HRS" },
+                          { value: storeCountdown.minutes, label: "MIN" },
+                          { value: storeCountdown.seconds, label: "SEC" }
+                        ].map((item, idx) => (
+                          <div key={idx} className="bg-white/5 border border-white/5 p-2 rounded-lg">
+                            <span className="block text-lg font-heading font-black text-[var(--accent-color)] text-glow-accent">
+                              {String(item.value).padStart(2, "0")}
+                            </span>
+                            <span className="block text-[6px] text-gray-500 font-mono tracking-wider">{item.label}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Discord CTA */}
+                      <div className="text-center">
+                        <a
+                          href="https://discord.gg"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1.5 px-5 py-2 bg-[rgba(var(--accent-color-rgb),0.1)] hover:bg-[rgba(var(--accent-color-rgb),0.2)] border border-[rgba(var(--accent-color-rgb),0.3)] hover:border-[var(--accent-color)] rounded-lg font-heading text-[8px] text-[var(--accent-color)] tracking-wider text-glow-accent transition-all duration-300 uppercase cursor-pointer"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.094 13.094 0 0 1-1.873-.894.077.077 0 0 1-.008-.128c.126-.093.252-.19.372-.287a.075.075 0 0 1 .077-.011c3.92 1.793 8.18 1.793 12.061 0a.073.073 0 0 1 .078.009c.12.099.246.195.373.289a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z" />
+                          </svg>
+                          REQUEST ACCESS CODES
+                        </a>
+                      </div>
+                    </motion.div>
+                  </div>
+
+                  {/* Blurred Background Merch Grid */}
+                  <div className="filter blur-[6px] opacity-40 select-none pointer-events-none space-y-6">
+                    {/* Search / Filter Row */}
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/5 p-4 rounded-xl border border-white/5 mb-6">
+                      <div className="flex gap-1.5 overflow-x-auto w-full sm:w-auto scrollbar-none pb-2 sm:pb-0">
+                        {["All", "T-Shirts", "Hoodies", "Jackets", "Caps & Beanies", "Accessories"].map(cat => (
+                          <button
+                            key={cat}
+                            type="button"
+                            className={`px-3 py-1.5 rounded-lg text-[9px] font-heading tracking-widest uppercase border ${
+                              selectedCategory === cat
+                                ? "bg-[rgba(var(--accent-color-rgb),0.1)] border-[var(--accent-color)] text-[var(--accent-color)]"
+                                : "bg-black/20 border-white/10 text-gray-400"
+                            }`}
+                          >
+                            {cat}
                           </button>
-                        </div>
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <span className="text-[8px] font-heading font-bold tracking-wider text-gray-500 uppercase font-mono">SORT:</span>
+                        <select
+                          disabled
+                          className="bg-black/40 border border-white/10 text-white text-[9px] font-heading tracking-wider uppercase rounded-lg px-3 py-2 outline-none"
+                        >
+                          <option>DEFAULT</option>
+                        </select>
                       </div>
                     </div>
-                  ))}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {(
+                        (merchList && merchList.length > 0 ? merchList : merchItems)
+                          .filter(item => selectedCategory === "All" || item.category === selectedCategory)
+                          .slice(0, 8)
+                      ).map((item, idx) => (
+                        <div key={idx} className="glass-card rounded-xl overflow-hidden border border-white/5 flex flex-col justify-between group">
+                          <div className={`aspect-square bg-gradient-to-br ${item.color} relative flex items-center justify-center overflow-hidden`}>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent z-10" />
+                            {item.image ? (
+                              <img src={item.image} alt={item.name} className="w-full h-full object-cover scale-100 z-0" />
+                            ) : (
+                              <span className="text-4xl font-heading font-black opacity-10 gradient-text z-0">KØRE</span>
+                            )}
+                            <div className="absolute top-3 left-3 z-20">
+                              <span className="text-[8px] font-heading tracking-wider uppercase px-2 py-0.5 rounded-full bg-black/40 border border-white/10 text-gray-300">
+                                EXCLUSIVE
+                              </span>
+                            </div>
+                          </div>
+                          <div className="p-4 flex flex-col justify-between flex-1 gap-3">
+                            <div>
+                              <h4 className="font-heading text-xs text-white font-semibold tracking-wider mb-1 line-clamp-1">{item.name}</h4>
+                              <p className="text-[10px] text-gray-500 line-clamp-2 h-7 font-sans leading-relaxed">{item.desc}</p>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-heading font-bold text-[var(--accent-color)]">{item.price}</span>
+                              <button className="px-3 py-1.5 bg-[rgba(var(--accent-color-rgb),0.1)] border border-[rgba(var(--accent-color-rgb),0.25)] rounded font-heading text-[9px] text-[var(--accent-color)] tracking-wider">
+                                STAKE CREDITS
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </motion.div>
             )}
@@ -2353,6 +2624,50 @@ export default function Dashboard() {
                         </div>
                       </div>
 
+                      {/* Category and Preset Image Selectors */}
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Category</label>
+                          <select
+                            value={mCategory}
+                            onChange={(e) => setMCategory(e.target.value)}
+                            className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)]"
+                          >
+                            <option value="T-Shirts" className="bg-[#050008]">T-Shirts</option>
+                            <option value="Hoodies" className="bg-[#050008]">Hoodies</option>
+                            <option value="Jackets" className="bg-[#050008]">Jackets</option>
+                            <option value="Caps & Beanies" className="bg-[#050008]">Caps & Beanies</option>
+                            <option value="Accessories" className="bg-[#050008]">Accessories</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Preset Image</label>
+                          <select
+                            value={mImage.startsWith("data:") ? "custom" : mImage}
+                            onChange={(e) => {
+                              if (e.target.value !== "custom") {
+                                setMImage(e.target.value);
+                              }
+                            }}
+                            className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)]"
+                          >
+                            <option value="/merch/ts_classic.png" className="bg-[#050008]">Tee Classic</option>
+                            <option value="/merch/ts_back.png" className="bg-[#050008]">Tee Back Print</option>
+                            <option value="/merch/ts_brush.png" className="bg-[#050008]">Tee Brush Stroke</option>
+                            <option value="/merch/ts_lightning.png" className="bg-[#050008]">Tee Lightning</option>
+                            <option value="/merch/hd_classic.png" className="bg-[#050008]">Hoodie Classic</option>
+                            <option value="/merch/hd_back.png" className="bg-[#050008]">Hoodie Back Print</option>
+                            <option value="/merch/jk_bomber.png" className="bg-[#050008]">Bomber Jacket</option>
+                            <option value="/merch/cp_snapback.png" className="bg-[#050008]">Snapback Cap</option>
+                            <option value="/merch/arm_sleeve.png" className="bg-[#050008]">Arm Sleeve</option>
+                            <option value="/merch/bottle.png" className="bg-[#050008]">Water Bottle</option>
+                            <option value="/merch/mousepad.png" className="bg-[#050008]">Mousepad</option>
+                            <option value="/merch/backpack.png" className="bg-[#050008]">Backpack</option>
+                            {mImage.startsWith("data:") && <option value="custom" className="bg-[#050008]">Custom Upload</option>}
+                          </select>
+                        </div>
+                      </div>
+
                       <div>
                         <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Description</label>
                         <textarea
@@ -2362,6 +2677,28 @@ export default function Dashboard() {
                           onChange={(e) => setMDesc(e.target.value)}
                           className="w-full bg-black/40 border border-white/10 text-white text-xs rounded px-2.5 py-1.5 outline-none focus:border-[var(--accent-color)] resize-none"
                         />
+                      </div>
+
+                      {/* Image Upload field and preview */}
+                      <div className="grid grid-cols-3 gap-3 items-center">
+                        <div className="col-span-2">
+                          <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Upload Photo (Max 200KB)</label>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleMerchImageUpload}
+                            className="w-full bg-black/40 border border-white/10 text-white text-[10px] rounded px-2.5 py-1 outline-none focus:border-[var(--accent-color)] file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-heading file:bg-[rgba(var(--accent-color-rgb),0.1)] file:text-[var(--accent-color)] cursor-pointer"
+                          />
+                        </div>
+                        <div className="flex justify-center pt-2">
+                          <div className="w-10 h-10 rounded border border-white/10 overflow-hidden flex items-center justify-center bg-black/50">
+                            {mImage ? (
+                              <img src={mImage} alt="Preview" className="w-full h-full object-cover" />
+                            ) : (
+                              <span className="text-[8px] text-gray-600 font-mono">NO IMG</span>
+                            )}
+                          </div>
+                        </div>
                       </div>
 
                       <button
@@ -2767,119 +3104,125 @@ export default function Dashboard() {
                 </button>
               </div>
 
-              <form onSubmit={handleConfirmPayment} className="space-y-4 font-sans text-xs">
-                {paymentMethod === "card" ? (
-                  <div className="space-y-3">
-                    <div>
-                      <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
-                        Cardholder Name
-                      </label>
-                      <input
-                        type="text"
-                        value={cardName}
-                        onChange={(e) => setCardName(e.target.value)}
-                        placeholder="E.G. AAMIR SAYYED"
-                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-sans tracking-wide"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
-                        Card Number
-                      </label>
-                      <input
-                        type="text"
-                        value={cardNumber}
-                        onChange={(e) => {
-                          const val = e.target.value.replace(/\D/g, "");
-                          const formatted = val.match(/.{1,4}/g)?.join(" ") || val;
-                          setCardNumber(formatted.substring(0, 19));
-                        }}
-                        placeholder="4111 2222 3333 4444"
-                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-mono tracking-widest"
-                        required
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
+              {paymentProcessing ? (
+                <div className="py-2">
+                  <StakingLoader method={paymentMethod} />
+                </div>
+              ) : (
+                <form onSubmit={handleConfirmPayment} className="space-y-4 font-sans text-xs">
+                  {paymentMethod === "card" ? (
+                    <div className="space-y-3">
                       <div>
                         <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
-                          Expiry Date
+                          Cardholder Name
                         </label>
                         <input
                           type="text"
-                          value={cardExpiry}
-                          onChange={(e) => {
-                            const val = e.target.value.replace(/\D/g, "");
-                            const formatted = val.length > 2 ? `${val.substring(0, 2)}/${val.substring(2, 4)}` : val;
-                            setCardExpiry(formatted.substring(0, 5));
-                          }}
-                          placeholder="MM/YY"
-                          className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-mono tracking-widest text-center"
+                          value={cardName}
+                          onChange={(e) => setCardName(e.target.value)}
+                          placeholder="E.G. AAMIR SAYYED"
+                          className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-sans tracking-wide"
                           required
                         />
                       </div>
                       <div>
                         <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
-                          CVV Code
+                          Card Number
                         </label>
                         <input
-                          type="password"
-                          value={cardCvv}
+                          type="text"
+                          value={cardNumber}
                           onChange={(e) => {
                             const val = e.target.value.replace(/\D/g, "");
-                            setCardCvv(val.substring(0, 3));
+                            const formatted = val.match(/.{1,4}/g)?.join(" ") || val;
+                            setCardNumber(formatted.substring(0, 19));
                           }}
-                          placeholder="***"
-                          className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-mono tracking-widest text-center"
+                          placeholder="4111 2222 3333 4444"
+                          className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-mono tracking-widest"
                           required
                         />
                       </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
+                            Expiry Date
+                          </label>
+                          <input
+                            type="text"
+                            value={cardExpiry}
+                            onChange={(e) => {
+                              const val = e.target.value.replace(/\D/g, "");
+                              const formatted = val.length > 2 ? `${val.substring(0, 2)}/${val.substring(2, 4)}` : val;
+                              setCardExpiry(formatted.substring(0, 5));
+                            }}
+                            placeholder="MM/YY"
+                            className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-mono tracking-widest text-center"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
+                            CVV Code
+                          </label>
+                          <input
+                            type="password"
+                            value={cardCvv}
+                            onChange={(e) => {
+                              const val = e.target.value.replace(/\D/g, "");
+                              setCardCvv(val.substring(0, 3));
+                            }}
+                            placeholder="***"
+                            className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-mono tracking-widest text-center"
+                            required
+                          />
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <div>
-                      <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
-                        Promo/Coupon Access Code
-                      </label>
-                      <input
-                        type="text"
-                        value={couponCode}
-                        onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                        placeholder="ENTER SINGLE-USE ACCESS CODE"
-                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-mono tracking-widest text-center uppercase"
-                        required
-                      />
+                  ) : (
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1">
+                          Promo/Coupon Access Code
+                        </label>
+                        <input
+                          type="text"
+                          value={couponCode}
+                          onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                          placeholder="ENTER SINGLE-USE ACCESS CODE"
+                          className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-mono tracking-widest text-center uppercase"
+                          required
+                        />
+                      </div>
+                      {couponError && (
+                        <p className="text-[10px] text-red-400 font-mono tracking-wide text-center">
+                          ⚠️ ERROR: {couponError}
+                        </p>
+                      )}
                     </div>
-                    {couponError && (
-                      <p className="text-[10px] text-red-400 font-mono tracking-wide text-center">
-                        ⚠️ ERROR: {couponError}
-                      </p>
-                    )}
-                  </div>
-                )}
+                  )}
 
-                <div className="flex gap-3 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowPaymentModal(false);
-                      setPaymentEventId(null);
-                      setCouponError("");
-                    }}
-                    className="flex-1 px-4 py-2.5 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-lg font-heading tracking-wider text-[10px] transition-all cursor-pointer uppercase"
-                  >
-                    ABORT
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={paymentProcessing}
-                    className="flex-1 btn-primary py-2.5 text-[10px] tracking-wider font-heading uppercase"
-                  >
-                    {paymentProcessing ? "STAKING METRICS..." : paymentMethod === "card" ? "AUTHORIZE ₹100" : "REDEEM BYPASS"}
-                  </button>
-                </div>
-              </form>
+                  <div className="flex gap-3 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPaymentModal(false);
+                        setPaymentEventId(null);
+                        setCouponError("");
+                      }}
+                      className="flex-1 px-4 py-2.5 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-lg font-heading tracking-wider text-[10px] transition-all cursor-pointer uppercase"
+                    >
+                      ABORT
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={paymentProcessing}
+                      className="flex-1 btn-primary py-2.5 text-[10px] tracking-wider font-heading uppercase"
+                    >
+                      {paymentMethod === "card" ? "AUTHORIZE ₹100" : "REDEEM BYPASS"}
+                    </button>
+                  </div>
+                </form>
+              )}
             </motion.div>
           </motion.div>
         )}
