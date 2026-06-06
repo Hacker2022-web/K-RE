@@ -126,7 +126,7 @@ export default function Hero() {
       <div className="absolute inset-0 z-[1] bg-gradient-to-r from-[rgba(5,0,8,0.75)] via-transparent to-transparent pointer-events-none max-w-4xl" />
 
       {/* UI Content Layer */}
-      <div className="absolute inset-0 z-10 flex flex-col justify-center px-6 sm:px-12 md:px-24">
+      <div className="absolute inset-0 z-10 flex flex-col justify-center px-6 sm:px-12 md:px-24 pointer-events-none">
         <div ref={contentRef} className="max-w-3xl text-left pointer-events-auto">
           {/* Subheading */}
           <div className="mb-4 inline-block">

@@ -70,6 +70,18 @@ export default function TorchRevealScene() {
     if (!isHovered) setIsHovered(true);
   };
 
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 0) return;
+    const touch = e.touches[0];
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setMousePos({
+      x: touch.clientX - rect.left,
+      y: touch.clientY - rect.top,
+    });
+    if (!isHovered) setIsHovered(true);
+  };
+
   const toggleFlashlight = (e: React.MouseEvent) => {
     // Avoid toggling if clicking on buttons or links in the Hero content
     const target = e.target as HTMLElement;
@@ -86,6 +98,7 @@ export default function TorchRevealScene() {
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onTouchMove={handleTouchMove}
+      onTouchStart={handleTouchStart}
       onClick={toggleFlashlight}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {
