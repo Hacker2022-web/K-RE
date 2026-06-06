@@ -5,7 +5,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCyberTheme } from "@/lib/CyberThemeContext";
 import dynamic from "next/dynamic";
-import TweaksPanel from "./TweaksPanel";
 
 const Spline = dynamic(() => import("@splinetool/react-spline"), {
   ssr: false,
@@ -194,8 +193,7 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Floating Interactive Tweaks Editor */}
-      <TweaksPanel />
+
 
       {/* Scroll indicator */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 pointer-events-none">
