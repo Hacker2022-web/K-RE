@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useCyberTheme, AccentColor, CtaColor, HeroStyle, NavStyle, GraphicsMode } from "@/lib/CyberThemeContext";
+import { useCyberAudio } from "@/lib/CyberAudioContext";
 
 export default function TweaksPanel() {
   const {
@@ -15,10 +16,9 @@ export default function TweaksPanel() {
     setNavStyle,
     graphicsMode,
     setGraphicsMode,
-    isDrawing,
-    setIsDrawing,
-    drawProgressRef,
   } = useCyberTheme();
+
+  const { isMuted, setIsMuted, playSelect } = useCyberAudio();
 
   const [isOpen, setIsOpen] = useState(true);
 
@@ -42,14 +42,14 @@ export default function TweaksPanel() {
     { value: "NEON CITY.\nDARK SOUL.", label: "Neon City. Dark Soul." },
   ];
 
-  const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsDrawing(false); // Disable auto animation when manually sliding
-    const val = parseFloat(e.target.value) / 100;
-    drawProgressRef.current = val;
-  };
-
-  const toggleAutoDraw = () => {
-    setIsDrawing(!isDrawing);
+  const handleMuteToggle = () => {
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (!nextMuted) {
+      setTimeout(() => {
+        playSelect();
+      }, 50);
+    }
   };
 
   if (!isOpen) {
@@ -186,47 +186,36 @@ export default function TweaksPanel() {
           </p>
         </div>
 
-        {/* Katana Draw Interactive Controls */}
+        {/* Audio Telemetry Settings */}
         <div className="border-t border-[rgba(139,47,201,0.12)] pt-4 mt-2">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between mb-3">
             <label className="block text-[10px] font-heading tracking-widest text-gray-500 uppercase">
-              Katana Control
+              Audio Telemetry
             </label>
-            <span id="katana-progress-text" className="text-[10px] font-mono text-[var(--accent-color)] transition-colors duration-500">
-              0%
+            <span className={`text-[10px] font-mono font-bold tracking-wider transition-colors duration-500 ${isMuted ? "text-red-500" : "text-emerald-400"}`}>
+              {isMuted ? "OFFLINE ✖" : "ACTIVE 🔊"}
             </span>
           </div>
 
-          <div className="flex flex-col gap-3">
-            {/* Slider updated dynamically via DOM in useFrame */}
-            <input
-              id="katana-slider"
-              type="range"
-              min="0"
-              max="100"
-              defaultValue="0"
-              onChange={handleSliderChange}
-              className="w-full h-1 bg-[rgba(10,5,20,0.8)] rounded-lg appearance-none cursor-pointer accent-[var(--accent-color)]"
-              style={{
-                background: "rgba(139,47,201,0.15)",
-              }}
-            />
-
-            {/* Auto trigger button */}
+          <div className="flex flex-col gap-2">
             <button
-              onClick={toggleAutoDraw}
-              className="w-full py-2 bg-transparent hover:bg-[rgba(var(--accent-color-rgb),0.1)] border border-[rgba(var(--accent-color-rgb),0.4)] text-[10px] font-heading tracking-widest text-white rounded transition-all duration-300 cursor-pointer"
-              style={{
-                borderColor: `rgba(var(--accent-color-rgb), 0.4)`,
-              }}
+              onClick={handleMuteToggle}
+              className={`w-full py-2.5 text-[10px] font-heading tracking-widest uppercase rounded transition-all duration-300 cursor-pointer border ${
+                isMuted
+                  ? "bg-[rgba(16,185,129,0.08)] border-emerald-500/40 text-emerald-400 hover:bg-[rgba(16,185,129,0.15)] hover:border-emerald-500/60 hover:shadow-[0_0_12px_rgba(16,185,129,0.2)]"
+                  : "bg-[rgba(239,68,68,0.08)] border-red-500/40 text-red-400 hover:bg-[rgba(239,68,68,0.15)] hover:border-red-500/60 hover:shadow-[0_0_12px_rgba(239,68,68,0.2)]"
+              }`}
             >
-              {isDrawing ? "✖ SHEATHE BLADE" : "✦ AUTO DRAW & SLASH"}
+              {isMuted ? "✦ ENABLE INTERACTIVE SOUND" : "✖ MUTE SOUND EFFECTS"}
             </button>
+            <p className="text-[8px] text-gray-500 mt-1 font-sans leading-normal">
+              Controls ambient cyber synthesizer drones & hover UI sound effects.
+            </p>
           </div>
         </div>
       </div>
-      <div className="text-[8px] font-mono text-gray-600 mt-4 text-center">
-        CLICK & HOLD HERO BACKGROUND TO MANUALLY DRAW
+      <div className="text-[8px] font-mono text-gray-600 mt-4 text-center uppercase tracking-wider">
+        Hover elements for interactive audio telemetry
       </div>
     </div>
   );

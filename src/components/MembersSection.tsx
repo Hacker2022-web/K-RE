@@ -7,9 +7,17 @@ import { useCyberAudio } from "@/lib/CyberAudioContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
+interface Badge {
+  name: string;
+  icon?: string;
+  tooltip: string;
+  theme: "pink" | "gold" | "cyan" | "purple" | "green" | "red" | "accent";
+}
+
 interface Member {
   id: string;
   name: string;
+  subName?: string;
   role: string;
   code: string;
   status: "ACTIVE" | "STANDBY" | "VACANT";
@@ -17,34 +25,86 @@ interface Member {
   hudStyle: "grid" | "radar" | "scanning" | "cyber" | "glitch";
   clearance: string;
   sector: string;
+  image?: string;
+  instagramUrl?: string;
+  quote?: string;
+  badges?: Badge[];
 }
 
 const members: Member[] = [
   {
     id: "aamir",
-    name: "Aamir Sayyed",
-    role: "Founder & Owner",
+    name: "Volite",
+    subName: "Aamir",
+    role: "CEO",
     code: "OP-0001",
     status: "ACTIVE",
     accentColor: "var(--accent-color)", // Purple
     hudStyle: "cyber",
     clearance: "LEVEL 5 (OVERLORD)",
     sector: "HQ COMMAND",
+    image: "/team/aamir.png",
+    instagramUrl: "https://www.instagram.com/aamir_sxyyed/",
+    quote: "Lead by action, conquer by design.",
+    badges: [
+      {
+        name: "FOUNDER",
+        icon: "👑",
+        tooltip: "Syndicate Founder & CEO",
+        theme: "purple",
+      }
+    ],
   },
   {
-    id: "shinigami",
-    name: "shinigami09",
-    role: "Commentary & OBS Production",
-    code: "OP-0909",
+    id: "spicyeee",
+    name: "Spicyeee",
+    subName: "Aanchal",
+    role: "Instagram Team",
+    code: "OP-4455",
     status: "ACTIVE",
-    accentColor: "var(--cta-color)", // Magenta
-    hudStyle: "radar",
+    accentColor: "#ff0088", // Pink
+    hudStyle: "scanning",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "PUBLIC RELS",
+    image: "/team/spicyeee.png",
+    instagramUrl: "https://www.instagram.com/aanchaltkd/",
+    quote: "Just a pookie doing pookie things ✨",
+    badges: [
+      {
+        name: "POOKIE",
+        icon: "🎀",
+        tooltip: "Server Princess",
+        theme: "pink",
+      }
+    ],
+  },
+  {
+    id: "notgonnadie",
+    name: "Notgonnadie",
+    subName: "Sahil",
+    role: "CTO , Website manager",
+    code: "OP-1111",
+    status: "ACTIVE",
+    accentColor: "#ffaa00", // Gold
+    hudStyle: "grid",
     clearance: "LEVEL 4 (SENIOR)",
-    sector: "BROADCAST",
+    sector: "SYS OPS",
+    image: "/team/sahil.png",
+    instagramUrl: "https://www.instagram.com/just.someone2218/",
+    quote: "Code is law; efficiency is paramount.",
+    badges: [
+      {
+        name: "DEV",
+        icon: "💻",
+        tooltip: "Lead Developer & CTO",
+        theme: "gold",
+      }
+    ],
   },
   {
     id: "veronica",
     name: "Veronica",
+    subName: "Arshi",
     role: "Commentary & Instagram Team",
     code: "OP-2020",
     status: "ACTIVE",
@@ -52,54 +112,44 @@ const members: Member[] = [
     hudStyle: "scanning",
     clearance: "LEVEL 4 (SENIOR)",
     sector: "MEDIA / CAST",
+    image: "/team/veronica.png",
+    instagramUrl: "https://www.instagram.com/veronica_xox1/",
+    quote: "Always hallucinating, reality is just a glitch.",
+    badges: [
+      {
+        name: "HOST",
+        icon: "🎙️",
+        tooltip: "Official Commentary",
+        theme: "cyan",
+      }
+    ],
   },
   {
-    id: "notgonnadie",
-    name: "Notgonnadie",
-    role: "Website Management",
-    code: "OP-1111",
+    id: "sohammm",
+    name: "Sohammm",
+    role: "Marketing head",
+    code: "OP-7777",
     status: "ACTIVE",
-    accentColor: "#ffaa00", // Gold
-    hudStyle: "grid",
-    clearance: "LEVEL 4 (SENIOR)",
-    sector: "SYS OPS",
-  },
-  {
-    id: "tfxmonster",
-    name: "TFX Monster",
-    role: "Discord Management",
-    code: "OP-3333",
-    status: "ACTIVE",
-    accentColor: "#39ff14", // Neon Green
+    accentColor: "#e200ff", // Neon Purple/Magenta
     hudStyle: "cyber",
     clearance: "LEVEL 3 (FIELD)",
-    sector: "COMMUNITY",
-  },
-  {
-    id: "chikki",
-    name: "chikki",
-    role: "Instagram Team",
-    code: "OP-4444",
-    status: "ACTIVE",
-    accentColor: "#ff0055", // Rose
-    hudStyle: "radar",
-    clearance: "LEVEL 3 (FIELD)",
-    sector: "PUBLIC RELS",
-  },
-  {
-    id: "ary",
-    name: "Ary._.",
-    role: "YouTube Management",
-    code: "OP-0707",
-    status: "ACTIVE",
-    accentColor: "#00ffcc", // Mint
-    hudStyle: "scanning",
-    clearance: "LEVEL 3 (FIELD)",
-    sector: "CONTENT PROD",
+    sector: "MARKETING",
+    image: "/team/sohammm.png",
+    instagramUrl: "https://www.instagram.com/sohamtungal07/",
+    quote: "Driving the vision, captivating the audience.",
+    badges: [
+      {
+        name: "MARKETING",
+        icon: "📣",
+        tooltip: "Marketing & PR Lead",
+        theme: "purple",
+      }
+    ],
   },
   {
     id: "yegnis",
-    name: "YEGNIS",
+    name: "Yegnis",
+    subName: "Singey",
     role: "Management Team",
     code: "OP-5555",
     status: "ACTIVE",
@@ -107,10 +157,91 @@ const members: Member[] = [
     hudStyle: "grid",
     clearance: "LEVEL 4 (SENIOR)",
     sector: "MANAGEMENT",
+    image: "/team/yegnis.png",
+    instagramUrl: "https://www.instagram.com/singey_dorje/",
+    quote: "Operational excellence, seamless execution.",
+    badges: [
+      {
+        name: "ADMIN",
+        icon: "⚙️",
+        tooltip: "Operations Admin",
+        theme: "gold",
+      }
+    ],
+  },
+  {
+    id: "ary",
+    name: "ArySpider",
+    subName: "Aryan",
+    role: "YouTube Management",
+    code: "OP-0707",
+    status: "ACTIVE",
+    accentColor: "#00ffcc", // Mint
+    hudStyle: "scanning",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "CONTENT PROD",
+    image: "/team/aryan.png",
+    instagramUrl: "https://www.instagram.com/aryankuumar7/",
+    quote: "Crafting the next wave of high-octane content.",
+    badges: [
+      {
+        name: "CREATOR",
+        icon: "🎥",
+        tooltip: "Content Creator",
+        theme: "cyan",
+      }
+    ],
+  },
+  {
+    id: "shinigami",
+    name: "Shinigami",
+    subName: "Jassi paaji",
+    role: "Commentary & OBS Production",
+    code: "OP-0909",
+    status: "ACTIVE",
+    accentColor: "var(--cta-color)", // Magenta
+    hudStyle: "radar",
+    clearance: "LEVEL 4 (SENIOR)",
+    sector: "BROADCAST",
+    image: "/team/shinigami.png",
+    instagramUrl: "https://www.instagram.com/__jassi_paaji__/",
+    quote: "Broadcasting the future of competitive play.",
+    badges: [
+      {
+        name: "BROADCASTER",
+        icon: "🎬",
+        tooltip: "OBS Broadcast Operator",
+        theme: "red",
+      }
+    ],
+  },
+  {
+    id: "tfxmonster",
+    name: "TFX Monster",
+    subName: "Bhavy",
+    role: "Discord Management",
+    code: "OP-3333",
+    status: "ACTIVE",
+    accentColor: "#39ff14", // Neon Green
+    hudStyle: "cyber",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "COMMUNITY",
+    image: "/team/tfxmonster.png",
+    instagramUrl: "https://www.instagram.com/bhavy_54_/",
+    quote: "Building the community, maintaining the peace.",
+    badges: [
+      {
+        name: "MOD",
+        icon: "🛡️",
+        tooltip: "Discord Head Moderator",
+        theme: "green",
+      }
+    ],
   },
   {
     id: "ben",
     name: "B£N",
+    subName: "Shourya",
     role: "Management Team",
     code: "OP-8888",
     status: "ACTIVE",
@@ -118,39 +249,17 @@ const members: Member[] = [
     hudStyle: "cyber",
     clearance: "LEVEL 4 (SENIOR)",
     sector: "MANAGEMENT",
-  },
-  {
-    id: "gamingin",
-    name: "gaming.in.",
-    role: "Team Manager",
-    code: "OP-1212",
-    status: "ACTIVE",
-    accentColor: "#ff7700", // Orange
-    hudStyle: "radar",
-    clearance: "LEVEL 3 (FIELD)",
-    sector: "TEAM OPS",
-  },
-  {
-    id: "adi",
-    name: "Adi-",
-    role: "Team Manager",
-    code: "OP-2323",
-    status: "ACTIVE",
-    accentColor: "#00ff55", // Lime Green
-    hudStyle: "scanning",
-    clearance: "LEVEL 3 (FIELD)",
-    sector: "TEAM OPS",
-  },
-  {
-    id: "yash",
-    name: "𝒀𝒂𝒔𝒉",
-    role: "Team Manager",
-    code: "OP-7878",
-    status: "ACTIVE",
-    accentColor: "#ff00bb", // Hot Pink
-    hudStyle: "grid",
-    clearance: "LEVEL 3 (FIELD)",
-    sector: "TEAM OPS",
+    image: "/team/ben.png",
+    instagramUrl: "https://www.instagram.com/sh0urya_7",
+    quote: "Strategizing growth, empowering talent.",
+    badges: [
+      {
+        name: "ADMIN",
+        icon: "⚙️",
+        tooltip: "Operations Admin",
+        theme: "gold",
+      }
+    ],
   },
   {
     id: "mahhen",
@@ -162,6 +271,79 @@ const members: Member[] = [
     hudStyle: "cyber",
     clearance: "LEVEL 3 (FIELD)",
     sector: "TEAM OPS",
+    image: "/team/mahhen.png",
+    instagramUrl: "https://www.instagram.com/mahhen_ig",
+    quote: "Leading from the trenches, directing the play.",
+    badges: [
+      {
+        name: "MANAGER",
+        icon: "🎮",
+        tooltip: "Esports Team Manager",
+        theme: "green",
+      }
+    ],
+  },
+  {
+    id: "gamingin",
+    name: "gaming.in.",
+    subName: "Priyanshu",
+    role: "Team Manager",
+    code: "OP-1212",
+    status: "ACTIVE",
+    accentColor: "#ff7700", // Orange
+    hudStyle: "radar",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "TEAM OPS",
+    instagramUrl: "https://www.instagram.com/priyanshu129255",
+    quote: "Coordinating team dynamics, executing victory.",
+    badges: [
+      {
+        name: "MANAGER",
+        icon: "🎮",
+        tooltip: "Esports Team Manager",
+        theme: "green",
+      }
+    ],
+  },
+  {
+    id: "adi",
+    name: "Adi-",
+    role: "Team Manager",
+    code: "OP-2323",
+    status: "ACTIVE",
+    accentColor: "#00ff55", // Lime Green
+    hudStyle: "scanning",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "TEAM OPS",
+    quote: "Synchronizing the line-up, unlocking potential.",
+    badges: [
+      {
+        name: "MANAGER",
+        icon: "🎮",
+        tooltip: "Esports Team Manager",
+        theme: "green",
+      }
+    ],
+  },
+  {
+    id: "yash",
+    name: "𝒀𝒂𝒔𝒉",
+    role: "Team Manager",
+    code: "OP-7878",
+    status: "ACTIVE",
+    accentColor: "#ff00bb", // Hot Pink
+    hudStyle: "grid",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "TEAM OPS",
+    quote: "Driven by passion, executing with precision.",
+    badges: [
+      {
+        name: "MANAGER",
+        icon: "🎮",
+        tooltip: "Esports Team Manager",
+        theme: "green",
+      }
+    ],
   },
   {
     id: "raiden",
@@ -173,6 +355,15 @@ const members: Member[] = [
     hudStyle: "radar",
     clearance: "LEVEL 3 (FIELD)",
     sector: "MODERATION",
+    quote: "Resolving conflicts, maintaining integrity.",
+    badges: [
+      {
+        name: "STAFF",
+        icon: "⚖️",
+        tooltip: "Conflict Resolution Staff",
+        theme: "red",
+      }
+    ],
   },
 ];
 
@@ -319,7 +510,7 @@ export default function MembersSection() {
       </svg>
 
       <div className="section-container">
-        <div ref={cardsRef} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        <div ref={cardsRef} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
           
           {/* Title block spans 2 columns on grid */}
           <div 
@@ -347,7 +538,7 @@ export default function MembersSection() {
             <div className="flex items-center justify-between pt-4 mt-4 border-t border-white/5">
               <div className="flex gap-8">
                 <div>
-                  <h4 className="text-3xl font-heading font-extrabold text-white leading-none">14</h4>
+                  <h4 className="text-3xl font-heading font-extrabold text-white leading-none">15</h4>
                   <p className="text-[9px] text-gray-500 font-mono uppercase tracking-wider mt-1">Staff Members</p>
                 </div>
                 <div>
@@ -384,6 +575,26 @@ export default function MembersSection() {
   );
 }
 
+const getBadgeClasses = (theme: string) => {
+  switch (theme) {
+    case "pink":
+      return "bg-pink-500/10 text-pink-400 border-pink-500/25 hover:bg-pink-500/20 hover:border-pink-500/40 shadow-[0_0_10px_rgba(236,72,153,0.15)]";
+    case "gold":
+      return "bg-amber-500/10 text-amber-400 border-amber-500/25 hover:bg-amber-500/20 hover:border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.15)]";
+    case "cyan":
+      return "bg-cyan-500/10 text-cyan-400 border-cyan-500/25 hover:bg-cyan-500/20 hover:border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.15)]";
+    case "purple":
+      return "bg-purple-500/10 text-purple-400 border-purple-500/25 hover:bg-purple-500/20 hover:border-purple-500/40 shadow-[0_0_10px_rgba(168,85,247,0.15)]";
+    case "green":
+      return "bg-emerald-500/10 text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/20 hover:border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.15)]";
+    case "red":
+      return "bg-red-500/10 text-red-400 border-red-500/25 hover:bg-red-500/20 hover:border-red-500/40 shadow-[0_0_10px_rgba(239,68,68,0.15)]";
+    case "accent":
+    default:
+      return "bg-purple-500/10 text-purple-400 border-purple-500/25 hover:bg-purple-500/20 hover:border-purple-500/40 shadow-[0_0_10px_rgba(168,85,247,0.15)]";
+  }
+};
+
 interface MemberCardProps {
   member: Member;
   getHudPlaceholder: (member: Member) => React.ReactNode;
@@ -391,19 +602,33 @@ interface MemberCardProps {
 
 function MemberCard({ member, getHudPlaceholder }: MemberCardProps) {
   const { playClick } = useCyberAudio();
+  const isSpicy = member.id === "spicyeee";
   return (
     <div 
       onMouseEnter={playClick}
-      className="glass-card rounded-2xl p-4 border border-white/5 bg-[rgba(20,10,40,0.35)] flex flex-col justify-between group transform hover:-translate-y-2 hover:scale-[1.02] hover:border-[rgba(var(--accent-color-rgb),0.25)] hover:shadow-[0_0_30px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out overflow-visible relative laser-scan-container"
+      className="glass-card rounded-2xl p-3.5 border border-white/5 bg-[rgba(20,10,40,0.35)] flex flex-col justify-between group transform hover:-translate-y-2 hover:scale-[1.02] hover:border-[rgba(var(--accent-color-rgb),0.25)] hover:shadow-[0_0_30px_rgba(0,0,0,0.5)] transition-all duration-500 ease-out overflow-visible relative"
     >
-      {/* Laser Scanning line effect */}
-      <div 
-        className="laser-scan-line" 
-        style={{ 
-          background: `linear-gradient(90deg, transparent 10%, ${member.accentColor} 50%, transparent 90%)`, 
-          boxShadow: `0 0 8px ${member.accentColor}` 
-        }} 
-      />
+      {/* Floating ribbon for Spicyeee */}
+      {isSpicy && (
+        <div className="absolute -top-3.5 -right-3.5 z-30 animate-[bounce_3.2s_infinite] text-2xl pointer-events-none drop-shadow-[0_0_10px_rgba(255,0,136,1)] select-none">
+          🎀
+        </div>
+      )}
+
+      {/* Laser Scanning line effect wrapper (clips the line to the card shape) */}
+      <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none z-20">
+        <div 
+          className="laser-scan-line" 
+          style={{ 
+            background: isSpicy 
+              ? "linear-gradient(90deg, transparent 10%, #ff0088 40%, #ffbb00 50%, #ff0088 60%, transparent 90%)"
+              : `linear-gradient(90deg, transparent 10%, ${member.accentColor} 50%, transparent 90%)`, 
+            boxShadow: isSpicy
+              ? "0 0 10px #ff0088, 0 0 5px #ffbb00"
+              : `0 0 8px ${member.accentColor}` 
+          }} 
+        />
+      </div>
 
       {/* Top neon indicator line */}
       <div 
@@ -428,43 +653,102 @@ function MemberCard({ member, getHudPlaceholder }: MemberCardProps) {
           {/* Telemetry info */}
           <div className="absolute top-2.5 right-2.5 flex items-center gap-1 font-mono text-[6px] text-gray-500 tracking-wider">
             <span className="w-1.5 h-1.5 rounded-full animate-ping" style={{ backgroundColor: member.accentColor }} />
-            <span>{member.code}</span>
+            <span>{isSpicy ? "OP-POOKIE" : member.code}</span>
           </div>
 
           {/* Status */}
           <div className="absolute top-2.5 left-2.5 font-mono text-[6px] font-bold tracking-widest animate-pulse" style={{ color: member.accentColor }}>
-            SYS_SEC_OK
+            {isSpicy ? "POOKIE_SYS_ACTIVE 🎀" : "SYS_SEC_OK"}
           </div>
 
-          {/* HUD Graphic visuals */}
-          {getHudPlaceholder(member)}
+          {/* HUD Graphic visuals or real dossier photo */}
+          {member.image ? (
+            <div className="absolute inset-0 z-0">
+              <img 
+                src={member.image} 
+                alt={member.name} 
+                className="w-full h-full object-cover opacity-60 group-hover:opacity-90 transition-all duration-500 group-hover:scale-105"
+              />
+              {/* Overlay CRT scanner lines inside image */}
+              <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.35)_50%,rgba(255,255,255,0.01)_50%)] bg-[size:100%_4px] mix-blend-overlay" />
+            </div>
+          ) : (
+            getHudPlaceholder(member)
+          )}
 
           {/* Hover overlay */}
           <div className="absolute inset-0 bg-[rgba(var(--accent-color-rgb),0.015)] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         </div>
 
         {/* Diagonal overlap arrow button (nestled in bottom-left notch, stays aligned on image bottom) */}
-        <button 
-          className="absolute left-[30%] bottom-0 -translate-x-1/2 translate-y-1/2 z-20 w-8 h-8 rounded-full flex items-center justify-center bg-[#0b0410] border border-[rgba(var(--accent-color-rgb),0.25)] text-gray-500 group-hover:text-white group-hover:border-[rgba(var(--accent-color-rgb),0.6)] group-hover:shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.4)] transition-all duration-500 cursor-pointer"
-        >
-          <svg 
-            className="w-3 h-3 transition-transform duration-500 group-hover:rotate-45" 
-            fill="none" 
-            viewBox="0 0 24 24" 
-            stroke="currentColor"
+        {member.instagramUrl ? (
+          <a 
+            href={member.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => {
+              e.stopPropagation();
+              playClick();
+            }}
+            className="absolute left-[30%] bottom-0 -translate-x-1/2 translate-y-1/2 z-20 w-8 h-8 rounded-full flex items-center justify-center bg-[#0b0410] border border-[rgba(var(--accent-color-rgb),0.25)] text-gray-500 hover:text-white hover:border-[rgba(var(--accent-color-rgb),0.6)] hover:shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.4)] transition-all duration-500 cursor-pointer"
           >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-          </svg>
-        </button>
+            <svg 
+              className="w-3.5 h-3.5 transition-transform duration-500 hover:rotate-45" 
+              fill="none" 
+              viewBox="0 0 24 24" 
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
+        ) : (
+          <button 
+            className="absolute left-[30%] bottom-0 -translate-x-1/2 translate-y-1/2 z-20 w-8 h-8 rounded-full flex items-center justify-center bg-[#0b0410] border border-[rgba(var(--accent-color-rgb),0.25)] text-gray-500 group-hover:text-white group-hover:border-[rgba(var(--accent-color-rgb),0.6)] group-hover:shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.4)] transition-all duration-500 cursor-pointer"
+          >
+            <svg 
+              className="w-3.5 h-3.5 transition-transform duration-500 group-hover:rotate-45" 
+              fill="none" 
+              viewBox="0 0 24 24" 
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        )}
       </div>
 
       {/* Info Body (Opens up more vertical space for additional details) */}
       <div className="pt-4 pb-0.5 px-0.5 flex flex-col justify-end">
-        <h4 className="font-heading text-sm font-bold text-white tracking-wide transition-colors duration-300">
-          {member.name}
-        </h4>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <h4 className={`font-heading text-sm font-black text-white tracking-wide transition-colors duration-300 leading-tight ${isSpicy ? "text-[#ff0088] drop-shadow-[0_0_8px_rgba(255,0,136,0.6)] animate-pulse" : ""}`}>
+              {member.name} {isSpicy && "✨"}
+            </h4>
+            {member.badges?.map((badge, idx) => (
+              <div key={idx} className="relative group/badge inline-flex items-center">
+                <span className={`cursor-help px-1.5 py-0.5 rounded text-[8px] font-heading font-black tracking-wider uppercase border transition-all duration-300 flex items-center gap-1 ${getBadgeClasses(badge.theme)}`}>
+                  {badge.icon && <span className="text-[9px] leading-none">{badge.icon}</span>}
+                  <span>{badge.name}</span>
+                </span>
+                {/* Tooltip */}
+                <div 
+                  className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-[#0b0410]/95 border rounded text-[9px] font-mono whitespace-nowrap opacity-0 pointer-events-none group-hover/badge:opacity-100 transition-opacity duration-300 z-50 shadow-[0_0_15px_rgba(0,0,0,0.8)]" 
+                  style={{ borderColor: member.accentColor, color: member.accentColor }}
+                >
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-[1px] w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px]" style={{ borderTopColor: member.accentColor }} />
+                  {badge.tooltip}
+                </div>
+              </div>
+            ))}
+          </div>
+          {member.subName && (
+            <p className="text-[9px] font-mono text-gray-400 tracking-wider leading-none">
+              {member.subName}
+            </p>
+          )}
+        </div>
         <p 
-          className="text-[8px] font-mono tracking-widest mt-1 uppercase transition-colors duration-300 truncate"
+          className="text-[8px] font-mono tracking-widest mt-2 uppercase transition-colors duration-300 truncate"
           style={{ color: `${member.accentColor}b0` }}
           title={member.role}
         >
@@ -486,6 +770,15 @@ function MemberCard({ member, getHudPlaceholder }: MemberCardProps) {
             </span>
           </div>
         </div>
+
+        {/* Quote Line */}
+        {member.quote && (
+          <div className="mt-3 pt-2.5 border-t border-white/5">
+            <p className="text-[9px] font-mono italic text-gray-500 text-center leading-snug group-hover:text-gray-300 transition-colors duration-300">
+              "{member.quote}"
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
