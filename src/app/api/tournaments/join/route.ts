@@ -30,8 +30,8 @@ export async function POST(request: Request) {
 
     // Check if tournament exists
     const tournamentsList = db.tournaments || [];
-    const tournamentExists = tournamentsList.some(t => t.id === eventId);
-    if (!tournamentExists) {
+    const tournament = tournamentsList.find(t => t.id === eventId);
+    if (!tournament) {
       return NextResponse.json({ error: "Tournament not found." }, { status: 404 });
     }
 
@@ -54,12 +54,30 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Invalid or expired coupon code." }, { status: 400 });
       }
 
-      // Valid coupon: delete from list (single-use)
-      coupons.splice(couponIndex, 1);
+      const coupon = coupons[couponIndex];
+      const maxUses = coupon.maxUses !== undefined ? coupon.maxUses : 1;
+      const currentUses = coupon.usesCount || 0;
+
+      if (currentUses >= maxUses) {
+        db.coupons = coupons.filter(c => c.code.trim().toUpperCase() !== couponCode.trim().toUpperCase());
+        await writeDb(db);
+        return NextResponse.json({ error: "Coupon usage limit has been reached." }, { status: 400 });
+      }
+
+      // Increment usage
+      coupon.usesCount = currentUses + 1;
+
+      if (coupon.usesCount >= maxUses) {
+        // Limit reached: remove coupon
+        coupons.splice(couponIndex, 1);
+      } else {
+        // Save back updated coupon
+        coupons[couponIndex] = coupon;
+      }
       db.coupons = coupons;
     } else if (paymentMethod === "card") {
-      // Increment total revenue by 100
-      db.totalRevenue = (db.totalRevenue || 0) + 100;
+      const regFee = tournament.price !== undefined ? tournament.price : 100;
+      db.totalRevenue = (db.totalRevenue || 0) + regFee;
     } else {
       return NextResponse.json({ error: "Invalid payment method." }, { status: 400 });
     }

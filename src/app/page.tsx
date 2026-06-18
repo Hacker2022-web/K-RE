@@ -15,12 +15,12 @@ export default function Home() {
     <main className="relative min-h-screen bg-[#050008]">
       <Navbar />
       <Hero />
-      <EnquirySection />
       <MatchSchedule />
       <ClipsSection />
       <EventsSection />
       <MembersSection />
       <ReviewsSection />
+      <EnquirySection />
       <Footer />
     </main>
   );

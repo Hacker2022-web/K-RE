@@ -12,11 +12,13 @@ interface AuthContextType {
   loginWithGoogle: () => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   updateOnboarding: (updates: {
+    username?: string;
     discordJoined?: boolean;
     instagramFollowed?: boolean;
     gameInfo?: {
       gameTag: string;
       favoriteClass: string;
+      mainAgent: string;
       platform: string;
       bio: string;
     };

@@ -17,7 +17,7 @@ export async function GET() {
     const db = await readDb();
     const currentUser = db.users.find(u => u.id === userId);
 
-    if (!currentUser || currentUser.role !== "admin") {
+    if (!currentUser || (currentUser.role !== "admin" && currentUser.role !== "management")) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -46,11 +46,11 @@ export async function PUT(request: Request) {
     const db = await readDb();
     const currentUser = db.users.find(u => u.id === userId);
 
-    if (!currentUser || currentUser.role !== "admin") {
+    if (!currentUser || (currentUser.role !== "admin" && currentUser.role !== "management")) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const { targetUserId, username, phoneNumber, gameInfo } = await request.json();
+    const { targetUserId, username, phoneNumber, gameInfo, role } = await request.json();
 
     if (!targetUserId) {
       return NextResponse.json({ error: "Target User ID is required." }, { status: 400 });
@@ -88,6 +88,10 @@ export async function PUT(request: Request) {
         platform: gameInfo.platform || "",
         bio: gameInfo.bio || ""
       };
+    }
+
+    if (role !== undefined && currentUser.role === "admin") {
+      targetUser.role = role as "admin" | "player" | "management";
     }
 
     db.users[targetUserIndex] = targetUser;

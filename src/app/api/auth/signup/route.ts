@@ -41,6 +41,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Username is already taken." }, { status: 400 });
     }
 
+    const ADMIN_EMAILS = [
+      "admin@kore.com",
+      "aamir.sayyed130904@gmail.com",
+      "spicyeeeemeeee1@gmail.com",
+      "sahildehadray157@gmail.com",
+      "arykuumar7@gmail.com",
+      "sahil.singh.resumecopy@gmail.com"
+    ];
+    const MANAGEMENT_EMAILS = [
+      "singey2169@gmail.com",
+      "xgod281226@gmail.com"
+    ];
+
+    const isAdminEmail = ADMIN_EMAILS.includes(email.toLowerCase());
+    const isManagementEmail = MANAGEMENT_EMAILS.includes(email.toLowerCase());
+    const userRole: "admin" | "player" | "management" = isAdminEmail ? "admin" : isManagementEmail ? "management" : "player";
+
     // Create user
     const newUser = {
       id: crypto.randomUUID(),
@@ -52,6 +69,8 @@ export async function POST(request: Request) {
       discordJoined: false,
       instagramFollowed: false,
       teamId: null,
+      registeredEvents: [],
+      role: userRole
     };
 
     db.users.push(newUser);

@@ -21,7 +21,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const { title, prize, date, game, type, desc } = await request.json();
+    const { title, prize, date, game, type, desc, price } = await request.json();
 
     if (!title || !prize || !date || !game || !type) {
       return NextResponse.json({ error: "All fields except description are required." }, { status: 400 });
@@ -46,7 +46,8 @@ export async function POST(request: Request) {
       date: date.trim(),
       game: game.trim(),
       type: type.trim(),
-      desc: (desc || "").trim()
+      desc: (desc || "").trim(),
+      price: price !== undefined ? Number(price) : 100
     };
 
     db.tournaments = [...tournaments, newTournament];

@@ -98,7 +98,7 @@ export default function AuthPage() {
             type="button"
             onClick={handleGoogleAuth}
             disabled={formLoading}
-            className="w-full flex items-center justify-center gap-3 py-3.5 rounded-lg border border-[rgba(var(--accent-color-rgb),0.2)] bg-black/35 text-white text-xs font-heading tracking-widest hover:bg-[rgba(var(--accent-color-rgb),0.05)] hover:border-[rgba(var(--accent-color-rgb),0.5)] hover:shadow-[0_0_20px_rgba(var(--accent-color-rgb),0.15)] transition-all duration-300 cursor-pointer disabled:opacity-40 uppercase"
+            className="btn-primary w-full py-3.5 text-xs tracking-widest flex items-center justify-center gap-3 cursor-pointer disabled:opacity-40"
           >
             {formLoading ? (
               <div className="flex items-center justify-center gap-2">

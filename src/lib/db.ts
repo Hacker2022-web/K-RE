@@ -42,7 +42,7 @@ export interface User {
   registeredEvents?: string[];
   otp?: string;
   otpExpires?: number;
-  role?: "admin" | "player";
+  role?: "admin" | "player" | "management";
   cardImage?: string; // base64 string
 }
 
@@ -53,6 +53,7 @@ export interface Team {
   members: string[]; // User IDs
   logo?: string; // base64
   banner?: string; // base64
+  managerId?: string | null;
 }
 
 export interface Invite {
@@ -68,6 +69,25 @@ export interface Invite {
 export interface Coupon {
   code: string;
   createdAt: string;
+  maxUses?: number;
+  usesCount?: number;
+}
+
+export interface BracketMatch {
+  id: string;          // e.g. "QF-1", "SF-1", "F-1"
+  round: "Quarter-Final" | "Semi-Final" | "Final";
+  team1: string;       // team name (pulled from registered teams or manual)
+  team2: string;
+  winner?: string;     // set when admin marks result
+  score1?: string;     // optional score
+  score2?: string;
+  scheduledAt?: string; // ISO date-time string for match scheduling
+}
+
+export interface BracketData {
+  rounds: string[];           // ["Quarter-Final", "Semi-Final", "Final"]
+  matches: BracketMatch[];
+  teamCount: number;          // 4 or 8
 }
 
 export interface Tournament {
@@ -78,6 +98,8 @@ export interface Tournament {
   game: string;
   type: string;
   desc: string;
+  price?: number;
+  bracket?: BracketData;
 }
 
 export interface MerchItem {
@@ -91,6 +113,15 @@ export interface MerchItem {
   category?: string;
 }
 
+export interface Message {
+  id: string;
+  teamId: string;
+  senderId: string;
+  senderName: string;
+  text: string;
+  createdAt: string;
+}
+
 export interface DbSchema {
   users: User[];
   teams: Team[];
@@ -99,6 +130,7 @@ export interface DbSchema {
   totalRevenue?: number;
   tournaments?: Tournament[];
   merchandise?: MerchItem[];
+  messages?: Message[];
 }
 
 const defaultTournaments: Tournament[] = [
@@ -162,13 +194,14 @@ export async function readDb(): Promise<DbSchema> {
         totalRevenue: data.totalRevenue !== undefined ? data.totalRevenue : 0,
         tournaments: data.tournaments && data.tournaments.length > 0 ? data.tournaments : defaultTournaments,
         merchandise: data.merchandise && data.merchandise.length > 0 ? data.merchandise : defaultMerchandise,
+        messages: data.messages || [],
       };
       
       // If we modified or filled defaults, or have old database records, force-migrate Firestore
       const hasOldMerch = data.merchandise && data.merchandise.some((m: any) => m.id === "hd-champ" || m.id === "ts-cyber" || m.image.includes("/merch/tee.png"));
       const isOutdatedMerch = data.merchandise && data.merchandise.length < defaultMerchandise.length;
       const isMissingCategory = data.merchandise && data.merchandise.some((m: any) => !m.category);
-      if (hasOldMerch || isOutdatedMerch || isMissingCategory || !data.tournaments || !data.merchandise || data.totalRevenue === undefined || !data.coupons) {
+      if (hasOldMerch || isOutdatedMerch || isMissingCategory || !data.tournaments || !data.merchandise || data.totalRevenue === undefined || !data.coupons || !data.messages) {
         dbState.merchandise = defaultMerchandise;
         await setDoc(docRef, dbState);
       }
@@ -184,6 +217,7 @@ export async function readDb(): Promise<DbSchema> {
         totalRevenue: 0,
         tournaments: defaultTournaments,
         merchandise: defaultMerchandise,
+        messages: [],
       };
       await setDoc(docRef, initialDb);
       return initialDb;
@@ -197,7 +231,8 @@ export async function readDb(): Promise<DbSchema> {
       coupons: [],
       totalRevenue: 0,
       tournaments: defaultTournaments,
-      merchandise: defaultMerchandise
+      merchandise: defaultMerchandise,
+      messages: []
     };
   }
 }

@@ -46,7 +46,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const { code } = await request.json();
+    const { code, maxUses } = await request.json();
 
     let finalCode = "";
     if (code && code.trim()) {
@@ -67,7 +67,9 @@ export async function POST(request: Request) {
 
     const newCoupon = {
       code: finalCode,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      maxUses: maxUses !== undefined ? Number(maxUses) : 1, // default to 1 if not specified
+      usesCount: 0
     };
 
     db.coupons = [...coupons, newCoupon];

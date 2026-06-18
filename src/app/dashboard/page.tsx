@@ -60,11 +60,16 @@ interface Invite {
 }
 
 const agentsByClass: Record<string, string[]> = {
-  Duelist: ["Jett", "Reyna", "Raze", "Phoenix"],
-  Initiator: ["Sova", "Breach", "Skye", "Gekko"],
-  Controller: ["Omen", "Viper", "Brimstone", "Clove"],
-  Sentinel: ["Sage", "Cypher", "Killjoy", "Chamber"],
-  Flex: ["Jett", "Reyna", "Raze", "Phoenix", "Sova", "Breach", "Skye", "Gekko", "Omen", "Viper", "Brimstone", "Clove", "Sage", "Cypher", "Killjoy", "Chamber"],
+  Duelist: ["Jett", "Reyna", "Raze", "Phoenix", "Neon", "Yoru", "Iso"],
+  Initiator: ["Sova", "Breach", "Skye", "Gekko", "Fade", "KAY/O"],
+  Controller: ["Omen", "Viper", "Brimstone", "Clove", "Astra", "Harbor"],
+  Sentinel: ["Sage", "Cypher", "Killjoy", "Chamber", "Deadlock", "Vyse"],
+  Flex: [
+    "Jett", "Reyna", "Raze", "Phoenix", "Neon", "Yoru", "Iso",
+    "Sova", "Breach", "Skye", "Gekko", "Fade", "KAY/O",
+    "Omen", "Viper", "Brimstone", "Clove", "Astra", "Harbor",
+    "Sage", "Cypher", "Killjoy", "Chamber", "Deadlock", "Vyse"
+  ],
 };
 
 const agentData: Record<string, { name: string; portrait: string; icon: string }> = {
@@ -75,18 +80,18 @@ const agentData: Record<string, { name: string; portrait: string; icon: string }
   },
   Reyna: {
     name: "Reyna",
-    portrait: "https://media.valorant-api.com/agents/a3593731-4771-54d3-7d5b-7bEEb50138c5/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/a3593731-4771-54d3-7d5b-7bEEb50138c5/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/displayicon.png"
   },
   Raze: {
     name: "Raze",
-    portrait: "https://media.valorant-api.com/agents/f7ae5273-400b-48a8-8927-e73b757b5ff1/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/f7ae5273-400b-48a8-8927-e73b757b5ff1/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/f94c3b30-42be-e959-889c-5aa313dba261/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/f94c3b30-42be-e959-889c-5aa313dba261/displayicon.png"
   },
   Phoenix: {
     name: "Phoenix",
-    portrait: "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0512-beb2069ec5bb/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0512-beb2069ec5bb/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png"
   },
   Sova: {
     name: "Sova",
@@ -95,8 +100,8 @@ const agentData: Record<string, { name: string; portrait: string; icon: string }
   },
   Breach: {
     name: "Breach",
-    portrait: "https://media.valorant-api.com/agents/5f8d3a7f-467b-97f3-062c-13acf203c002/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/5f8d3a7f-467b-97f3-062c-13acf203c002/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/5f8d3a7f-467b-97f3-062c-13acf203c006/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/5f8d3a7f-467b-97f3-062c-13acf203c006/displayicon.png"
   },
   Skye: {
     name: "Skye",
@@ -105,48 +110,93 @@ const agentData: Record<string, { name: string; portrait: string; icon: string }
   },
   Gekko: {
     name: "Gekko",
-    portrait: "https://media.valorant-api.com/agents/e370fa57-4757-3604-36a7-a8312859b6b6/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/e370fa57-4757-3604-36a7-a8312859b6b6/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/e370fa57-4757-3604-3648-499e1f642d3f/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/e370fa57-4757-3604-3648-499e1f642d3f/displayicon.png"
   },
   Omen: {
     name: "Omen",
-    portrait: "https://media.valorant-api.com/agents/8e253930-4c05-31dd-1b6c-968525494784/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/8e253930-4c05-31dd-1b6c-968525494784/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/8e253930-4c05-31dd-1b6c-968525494517/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/8e253930-4c05-31dd-1b6c-968525494517/displayicon.png"
   },
   Viper: {
     name: "Viper",
-    portrait: "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-007bb77f4057/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-007bb77f4057/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/707eab51-4836-f488-046a-cda6bf494859/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/707eab51-4836-f488-046a-cda6bf494859/displayicon.png"
   },
   Brimstone: {
     name: "Brimstone",
-    portrait: "https://media.valorant-api.com/agents/9f0d891a-410a-92c1-4003-0290ca2eb747/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/9f0d891a-410a-92c1-4003-0290ca2eb747/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/9f0d8ba9-4140-b941-57d3-a7ad57c6b417/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/9f0d8ba9-4140-b941-57d3-a7ad57c6b417/displayicon.png"
   },
   Clove: {
     name: "Clove",
-    portrait: "https://media.valorant-api.com/agents/cc8b3908-4b5d-a390-df49-979656002456/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/cc8b3908-4b5d-a390-df49-979656002456/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/displayicon.png"
   },
   Sage: {
     name: "Sage",
-    portrait: "https://media.valorant-api.com/agents/569fdd95-4d4b-4358-313b-10738f7141e2/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/569fdd95-4d4b-4358-313b-10738f7141e2/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/569fdd95-4d10-43ab-ca70-79becc718b46/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/569fdd95-4d10-43ab-ca70-79becc718b46/displayicon.png"
   },
   Cypher: {
     name: "Cypher",
-    portrait: "https://media.valorant-api.com/agents/115c6304-4b5b-3161-4b87-3b9e35e84efc/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/115c6304-4b5b-3161-4b87-3b9e35e84efc/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/displayicon.png"
   },
   Killjoy: {
     name: "Killjoy",
-    portrait: "https://media.valorant-api.com/agents/1e58de9c-4950-5125-93e9-a0aee9f98781/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/1e58de9c-4950-5125-93e9-a0aee9f98781/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/1e58de9c-4950-5125-93e9-a0aee9f98746/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/1e58de9c-4950-5125-93e9-a0aee9f98746/displayicon.png"
   },
   Chamber: {
     name: "Chamber",
-    portrait: "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4f4f-474d56123093/fullportrait.png",
-    icon: "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4f4f-474d56123093/displayicon.png"
+    portrait: "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/displayicon.png"
+  },
+  Neon: {
+    name: "Neon",
+    portrait: "https://media.valorant-api.com/agents/bb2a4828-46eb-8cd1-e765-15848195d751/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/bb2a4828-46eb-8cd1-e765-15848195d751/displayicon.png"
+  },
+  Yoru: {
+    name: "Yoru",
+    portrait: "https://media.valorant-api.com/agents/7f94d92c-4234-0a36-9646-3a87eb8b5c89/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/7f94d92c-4234-0a36-9646-3a87eb8b5c89/displayicon.png"
+  },
+  Fade: {
+    name: "Fade",
+    portrait: "https://media.valorant-api.com/agents/dade69b4-4f5a-8528-247b-219e5a1facd6/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/dade69b4-4f5a-8528-247b-219e5a1facd6/displayicon.png"
+  },
+  "KAY/O": {
+    name: "KAY/O",
+    portrait: "https://media.valorant-api.com/agents/601dbbe7-43ce-be57-2a40-4abd24953621/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/601dbbe7-43ce-be57-2a40-4abd24953621/displayicon.png"
+  },
+  Astra: {
+    name: "Astra",
+    portrait: "https://media.valorant-api.com/agents/41fb69c1-4189-7b37-f117-bcaf1e96f1bf/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/41fb69c1-4189-7b37-f117-bcaf1e96f1bf/displayicon.png"
+  },
+  Harbor: {
+    name: "Harbor",
+    portrait: "https://media.valorant-api.com/agents/95b78ed7-4637-86d9-7e41-71ba8c293152/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/95b78ed7-4637-86d9-7e41-71ba8c293152/displayicon.png"
+  },
+  Deadlock: {
+    name: "Deadlock",
+    portrait: "https://media.valorant-api.com/agents/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235/displayicon.png"
+  },
+  Vyse: {
+    name: "Vyse",
+    portrait: "https://media.valorant-api.com/agents/efba5359-4016-a1e5-7626-b1ae76895940/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/efba5359-4016-a1e5-7626-b1ae76895940/displayicon.png"
+  },
+  Iso: {
+    name: "Iso",
+    portrait: "https://media.valorant-api.com/agents/4cc86714-41b7-19d6-c87d-8cbe68e0d774/fullportrait.png",
+    icon: "https://media.valorant-api.com/agents/4cc86714-41b7-19d6-c87d-8cbe68e0d774/displayicon.png"
   }
 };
 
@@ -336,6 +386,16 @@ export default function Dashboard() {
   const [editingPlayer, setEditingPlayer] = useState<any | null>(null);
   const [newCouponCode, setNewCouponCode] = useState("");
 
+  // Admin & Management Squad assignment and chat portal states
+  const [adminTeams, setAdminTeams] = useState<any[]>([]);
+  const [availableManagers, setAvailableManagers] = useState<any[]>([]);
+  const [activeChatTeamId, setActiveChatTeamId] = useState<string | null>(null);
+  const [chatMessages, setChatMessages] = useState<any[]>([]);
+  const [chatInputText, setChatInputText] = useState("");
+  const [loadingChat, setLoadingChat] = useState(false);
+  const [managerName, setManagerName] = useState("");
+  const [managerPhone, setManagerPhone] = useState("");
+
   // Admin Tournament Form
   const [tTitle, setTTitle] = useState("");
   const [tPrize, setTPrize] = useState("");
@@ -343,6 +403,53 @@ export default function Dashboard() {
   const [tGame, setTGame] = useState("Valorant");
   const [tType, setTType] = useState("Major");
   const [tDesc, setTDesc] = useState("");
+
+  // Admin Championship Bracket Builder
+  const [bracketTournamentId, setBracketTournamentId] = useState("");
+  const [bracketTeamCount, setBracketTeamCount] = useState<4 | 8>(8);
+  const [bracketSlots, setBracketSlots] = useState<string[]>(Array(8).fill(""));
+  const [bracketMatches, setBracketMatches] = useState<any[]>([]);
+  const [bracketSaving, setBracketSaving] = useState(false);
+  const [bracketSaved, setBracketSaved] = useState(false);
+  const [viewBracketTournament, setViewBracketTournament] = useState<any>(null);
+
+  // Player Edit Profile Modal
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [epUsername, setEpUsername] = useState("");
+  const [epGameTag, setEpGameTag] = useState("");
+  const [epClass, setEpClass] = useState("Duelist");
+  const [epAgent, setEpAgent] = useState("Jett");
+  const [epBio, setEpBio] = useState("");
+  const [epSaving, setEpSaving] = useState(false);
+
+  // Excel Export
+  const downloadPlayerRegistry = () => {
+    const rows = adminPlayers.map(p => ({
+      Username: p.username || "",
+      Email: p.email || "",
+      Phone: p.phoneNumber || "",
+      "Game Tag": p.gameInfo?.gameTag || "",
+      Class: p.gameInfo?.favoriteClass || "",
+      "Main Agent": p.gameInfo?.mainAgent || "",
+      Platform: p.gameInfo?.platform || "",
+      Bio: p.gameInfo?.bio || "",
+      Role: p.role || "player",
+      Team: p.teamId || "None",
+      Onboarded: p.isOnboarded ? "Yes" : "No",
+    }));
+    const headers = Object.keys(rows[0] || {});
+    const csvContent = [
+      headers.join(","),
+      ...rows.map(r => headers.map(h => `"${String((r as any)[h]).replace(/"/g, '""')}"`).join(",")),
+    ].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `kore_player_registry_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   // Admin Merchandise Form
   const [mName, setMName] = useState("");
@@ -571,25 +678,39 @@ export default function Dashboard() {
   };
 
   const loadAdminData = async () => {
-    if (user?.role !== "admin") return;
+    if (user?.role !== "admin" && user?.role !== "management") return;
     setLoadingAdminData(true);
     try {
-      const statsRes = await fetch("/api/admin/stats", { cache: "no-store" });
-      if (statsRes.ok) {
-        const statsData = await statsRes.json();
-        if (statsData.success) setAdminStats(statsData.stats);
+      // Admin-only data
+      if (user?.role === "admin") {
+        const statsRes = await fetch("/api/admin/stats", { cache: "no-store" });
+        if (statsRes.ok) {
+          const statsData = await statsRes.json();
+          if (statsData.success) setAdminStats(statsData.stats);
+        }
+
+        const couponsRes = await fetch("/api/admin/coupons", { cache: "no-store" });
+        if (couponsRes.ok) {
+          const couponsData = await couponsRes.json();
+          if (couponsData.success) setAdminCoupons(couponsData.coupons || []);
+        }
       }
 
+      // Both admin and management need to see player registry (restricted actions for management)
       const playersRes = await fetch("/api/admin/players", { cache: "no-store" });
       if (playersRes.ok) {
         const playersData = await playersRes.json();
         if (playersData.success) setAdminPlayers(playersData.players || []);
       }
 
-      const couponsRes = await fetch("/api/admin/coupons", { cache: "no-store" });
-      if (couponsRes.ok) {
-        const couponsData = await couponsRes.json();
-        if (couponsData.success) setAdminCoupons(couponsData.coupons || []);
+      // Fetch squads/teams & managers
+      const teamsRes = await fetch("/api/admin/teams", { cache: "no-store" });
+      if (teamsRes.ok) {
+        const teamsData = await teamsRes.json();
+        if (teamsData.success) {
+          setAdminTeams(teamsData.teams || []);
+          setAvailableManagers(teamsData.managers || []);
+        }
       }
     } catch (err) {
       console.error("Failed to load admin panel data:", err);
@@ -875,6 +996,204 @@ export default function Dashboard() {
     }
   };
 
+  // --- Bracket Helpers ---
+  const generateBracket = () => {
+    const count = bracketTeamCount;
+    const slots = bracketSlots.slice(0, count);
+    const matches: any[] = [];
+
+    if (count === 8) {
+      // Quarter-Finals: 4 matches
+      for (let i = 0; i < 4; i++) {
+        matches.push({
+          id: `QF-${i + 1}`,
+          round: "Quarter-Final",
+          team1: slots[i * 2] || `TBD`,
+          team2: slots[i * 2 + 1] || `TBD`,
+          winner: "",
+          score1: "",
+          score2: "",
+          scheduledAt: "",
+        });
+      }
+      // Semi-Finals: 2 matches (winners of QF)
+      for (let i = 0; i < 2; i++) {
+        matches.push({
+          id: `SF-${i + 1}`,
+          round: "Semi-Final",
+          team1: `Winner of QF-${i * 2 + 1}`,
+          team2: `Winner of QF-${i * 2 + 2}`,
+          winner: "",
+          score1: "",
+          score2: "",
+          scheduledAt: "",
+        });
+      }
+    } else {
+      // 4-team: Semi-Finals only
+      for (let i = 0; i < 2; i++) {
+        matches.push({
+          id: `SF-${i + 1}`,
+          round: "Semi-Final",
+          team1: slots[i * 2] || `TBD`,
+          team2: slots[i * 2 + 1] || `TBD`,
+          winner: "",
+          score1: "",
+          score2: "",
+          scheduledAt: "",
+        });
+      }
+    }
+
+    // Final: 1 match
+    matches.push({
+      id: "F-1",
+      round: "Final",
+      team1: count === 8 ? "Winner of SF-1" : "Winner of SF-1",
+      team2: count === 8 ? "Winner of SF-2" : "Winner of SF-2",
+      winner: "",
+      score1: "",
+      score2: "",
+      scheduledAt: "",
+    });
+
+    setBracketMatches(matches);
+    setBracketSaved(false);
+  };
+
+  const setBracketWinner = (matchId: string, winner: string) => {
+    setBracketMatches(prev => {
+      const updated = prev.map(m => m.id === matchId ? { ...m, winner } : m);
+      // Auto-propagate winner to next round slot
+      const match = updated.find(m => m.id === matchId);
+      if (!match) return updated;
+      const roundOrder = ["Quarter-Final", "Semi-Final", "Final"];
+      const nextRoundMap: Record<string, string> = {
+        "QF-1": "SF-1", "QF-2": "SF-1", "QF-3": "SF-2", "QF-4": "SF-2",
+        "SF-1": "F-1", "SF-2": "F-1",
+      };
+      const nextId = nextRoundMap[matchId];
+      if (nextId) {
+        const nextMatch = updated.find(m => m.id === nextId);
+        if (nextMatch) {
+          const isTeam1Slot = ["QF-1", "QF-3", "SF-1"].includes(matchId);
+          return updated.map(m => m.id === nextId
+            ? { ...m, [isTeam1Slot ? "team1" : "team2"]: winner }
+            : m
+          );
+        }
+      }
+      return updated;
+    });
+    setBracketSaved(false);
+  };
+
+  const updateMatchScore = (matchId: string, field: "score1" | "score2", value: string) => {
+    setBracketMatches(prev => prev.map(m => m.id === matchId ? { ...m, [field]: value } : m));
+    setBracketSaved(false);
+  };
+
+  const updateMatchSchedule = (matchId: string, value: string) => {
+    setBracketMatches(prev => prev.map(m => m.id === matchId ? { ...m, scheduledAt: value } : m));
+    setBracketSaved(false);
+  };
+
+  const updateMatchTeam = (matchId: string, field: "team1" | "team2", value: string) => {
+    setBracketMatches(prev => prev.map(m => m.id === matchId ? { ...m, [field]: value } : m));
+    setBracketSaved(false);
+  };
+
+  const saveBracket = async () => {
+    if (!bracketTournamentId || bracketMatches.length === 0) {
+      alert("Select a tournament and generate a bracket first.");
+      return;
+    }
+    setBracketSaving(true);
+    try {
+      const rounds = bracketTeamCount === 8
+        ? ["Quarter-Final", "Semi-Final", "Final"]
+        : ["Semi-Final", "Final"];
+      const res = await fetch("/api/admin/bracket", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tournamentId: bracketTournamentId,
+          bracket: { rounds, matches: bracketMatches, teamCount: bracketTeamCount },
+        }),
+      });
+      if (res.ok) {
+        setBracketSaved(true);
+        fetchTournaments();
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to save bracket.");
+      }
+    } catch {
+      alert("Network error.");
+    } finally {
+      setBracketSaving(false);
+    }
+  };
+
+  const loadExistingBracket = async (tournamentId: string) => {
+    setBracketTournamentId(tournamentId);
+    const t = tournamentsList.find(x => x.id === tournamentId);
+    if (t?.bracket) {
+      setBracketTeamCount(t.bracket.teamCount as 4 | 8);
+      setBracketMatches(t.bracket.matches);
+      const slots: string[] = Array(t.bracket.teamCount).fill("");
+      const qfMatches = t.bracket.matches.filter((m: any) => m.round === "Quarter-Final");
+      const sfMatches = t.bracket.matches.filter((m: any) => m.round === "Semi-Final");
+      const seedMatches = qfMatches.length > 0 ? qfMatches : sfMatches;
+      seedMatches.forEach((m: any, i: number) => {
+        slots[i * 2] = m.team1;
+        slots[i * 2 + 1] = m.team2;
+      });
+      setBracketSlots(slots);
+      setBracketSaved(true);
+    } else {
+      setBracketMatches([]);
+      setBracketSlots(Array(8).fill(""));
+      setBracketSaved(false);
+    }
+  };
+
+  // --- Edit Profile Handler ---
+  const openEditProfile = () => {
+    setEpUsername(user?.username || "");
+    setEpGameTag(user?.gameInfo?.gameTag || "");
+    setEpClass(user?.gameInfo?.favoriteClass || "Duelist");
+    setEpAgent(user?.gameInfo?.mainAgent || "Jett");
+    setEpBio(user?.gameInfo?.bio || "");
+    setEditProfileOpen(true);
+  };
+
+  const handleEditProfileSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEpSaving(true);
+    try {
+      const res = await updateOnboarding({
+        username: epUsername.trim(),
+        gameInfo: {
+          gameTag: epGameTag.trim(),
+          favoriteClass: epClass,
+          mainAgent: epAgent,
+          platform: user?.gameInfo?.platform || "PC",
+          bio: epBio.trim(),
+        },
+      });
+      if (res?.error) {
+        alert(res.error);
+      } else {
+        setEditProfileOpen(false);
+      }
+    } catch {
+      alert("Network error.");
+    } finally {
+      setEpSaving(false);
+    }
+  };
+
   const handleMerchImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -959,6 +1278,7 @@ export default function Dashboard() {
           username: editingPlayer.username,
           phoneNumber: editingPlayer.phoneNumber,
           gameInfo: editingPlayer.gameInfo,
+          role: editingPlayer.role,
         }),
       });
       const data = await res.json();
@@ -1098,6 +1418,69 @@ export default function Dashboard() {
       console.error(err);
     } finally {
       setTeamActionLoading(false);
+    }
+  };
+
+  // Assign Manager to Team
+  const handleAssignTeamManager = async (teamId: string, managerId: string) => {
+    try {
+      const res = await fetch("/api/admin/teams", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ teamId, managerId }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        alert("Squad manager assigned successfully!");
+        loadAdminData();
+      } else {
+        alert(data.error || "Failed to assign manager.");
+      }
+    } catch (err) {
+      console.error("Assign manager error:", err);
+      alert("Failed to assign manager due to a transmission error.");
+    }
+  };
+
+  // Fetch Team Manager Chat logs
+  const fetchTeamChat = async (teamId: string) => {
+    setLoadingChat(true);
+    try {
+      const res = await fetch(`/api/team/chat?teamId=${teamId}`, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success) {
+          setChatMessages(data.messages || []);
+          setManagerName(data.managerName || "");
+          setManagerPhone(data.managerPhone || "");
+        }
+      }
+    } catch (err) {
+      console.error("Fetch team chat error:", err);
+    } finally {
+      setLoadingChat(false);
+    }
+  };
+
+  // Send message to Team Manager Chat
+  const sendChatMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeChatTeamId || !chatInputText.trim()) return;
+    try {
+      const res = await fetch("/api/team/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ teamId: activeChatTeamId, text: chatInputText }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success) {
+          setChatInputText("");
+          fetchTeamChat(activeChatTeamId);
+        }
+      }
+    } catch (err) {
+      console.error("Send message error:", err);
     }
   };
 
@@ -1241,6 +1624,7 @@ export default function Dashboard() {
               { id: "tournaments", label: "EVENTS", icon: "🏆" },
               { id: "merch", label: "MERCH STORE", icon: "👕" },
               ...(user?.role === "admin" ? [{ id: "admin", label: "ADMIN PANEL", icon: "⚙️" }] : []),
+              ...(user?.role === "management" ? [{ id: "admin", label: "MGMT PANEL", icon: "⚙️" }] : []),
             ].map(tab => (
               <button
                 key={tab.id}
@@ -1286,6 +1670,7 @@ export default function Dashboard() {
                       Manage your competitive profile, communicate with squad members, and prepare for upcoming cybernet battles.
                     </p>
                   </div>
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
                   {timeLeft ? (
                     <div className="bg-black/40 border border-[rgba(var(--accent-color-rgb),0.3)] shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.1)] rounded-xl p-4 flex flex-col items-center md:items-end gap-1 font-mono text-center md:text-right shrink-0 min-w-[220px]">
                       <span className="text-[8px] font-heading tracking-[0.2em] text-[var(--accent-color)] text-glow-accent uppercase">
@@ -1334,6 +1719,17 @@ export default function Dashboard() {
                       </a>
                     </div>
                   )}
+                  </div>
+                  {/* Edit Profile Button */}
+                  <button
+                    onClick={openEditProfile}
+                    className="flex items-center gap-1.5 px-4 py-2 bg-[rgba(var(--accent-color-rgb),0.08)] border border-[rgba(var(--accent-color-rgb),0.2)] hover:bg-[rgba(var(--accent-color-rgb),0.15)] hover:border-[var(--accent-color)] text-[var(--accent-color)] rounded-xl text-[9px] font-heading tracking-widest uppercase transition-all duration-300 cursor-pointer shrink-0"
+                  >
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    EDIT PROFILE
+                  </button>
                 </div>
 
                 {/* Holographic Agent Dossier Card */}
@@ -1348,7 +1744,13 @@ export default function Dashboard() {
                     {/* Agent portrait */}
                     <div className="relative w-40 h-40 shrink-0 bg-gradient-to-t from-[rgba(var(--accent-color-rgb),0.06)] to-transparent rounded-2xl border border-white/5 flex items-center justify-center overflow-hidden group">
                       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(var(--accent-color-rgb),0.12)_0%,transparent_70%)]" />
-                      {agentData[user.gameInfo.mainAgent] ? (
+                      {user.cardImage ? (
+                        <img
+                          src={user.cardImage}
+                          alt={user.username}
+                          className="w-full h-full object-cover scale-100 group-hover:scale-105 transition-transform duration-500 z-10 pointer-events-none"
+                        />
+                      ) : agentData[user.gameInfo.mainAgent] ? (
                         <img
                           src={agentData[user.gameInfo.mainAgent].portrait}
                           alt={user.gameInfo.mainAgent}
@@ -1821,18 +2223,29 @@ export default function Dashboard() {
                           <p className="text-xs text-gray-500 mt-1 font-mono">ENCRYPTED ID: {teamInfo.id}</p>
                           
                           {/* Captain upload controls */}
-                          {isOwner && (
-                            <div className="flex gap-2 mt-3 flex-wrap">
-                              <label className="px-2.5 py-1 bg-white/5 border border-white/10 hover:border-[var(--accent-color)] hover:bg-[rgba(var(--accent-color-rgb),0.1)] rounded text-[8px] font-heading font-bold text-gray-300 tracking-wider text-glow-accent cursor-pointer transition-all duration-300">
-                                UPLOAD LOGO
-                                <input type="file" accept="image/*" onChange={handleTeamLogoUpload} className="hidden" />
-                              </label>
-                              <label className="px-2.5 py-1 bg-white/5 border border-white/10 hover:border-[var(--accent-color)] hover:bg-[rgba(var(--accent-color-rgb),0.1)] rounded text-[8px] font-heading font-bold text-gray-300 tracking-wider text-glow-accent cursor-pointer transition-all duration-300">
-                                UPLOAD BANNER
-                                <input type="file" accept="image/*" onChange={handleTeamBannerUpload} className="hidden" />
-                              </label>
-                            </div>
-                          )}
+                          <div className="flex gap-2 mt-3 flex-wrap">
+                            {isOwner && (
+                              <>
+                                <label className="px-2.5 py-1 bg-white/5 border border-white/10 hover:border-[var(--accent-color)] hover:bg-[rgba(var(--accent-color-rgb),0.1)] rounded text-[8px] font-heading font-bold text-gray-300 tracking-wider text-glow-accent cursor-pointer transition-all duration-300">
+                                  UPLOAD LOGO
+                                  <input type="file" accept="image/*" onChange={handleTeamLogoUpload} className="hidden" />
+                                </label>
+                                <label className="px-2.5 py-1 bg-white/5 border border-white/10 hover:border-[var(--accent-color)] hover:bg-[rgba(var(--accent-color-rgb),0.1)] rounded text-[8px] font-heading font-bold text-gray-300 tracking-wider text-glow-accent cursor-pointer transition-all duration-300">
+                                  UPLOAD BANNER
+                                  <input type="file" accept="image/*" onChange={handleTeamBannerUpload} className="hidden" />
+                                </label>
+                              </>
+                            )}
+                            <button
+                              onClick={() => {
+                                setActiveChatTeamId(teamInfo.id);
+                                fetchTeamChat(teamInfo.id);
+                              }}
+                              className="px-2.5 py-1 bg-[rgba(var(--accent-color-rgb),0.1)] border border-[rgba(var(--accent-color-rgb),0.3)] hover:bg-[rgba(var(--accent-color-rgb),0.25)] rounded text-[8px] font-heading font-bold text-[var(--accent-color)] tracking-wider text-glow-accent cursor-pointer transition-all duration-300 uppercase"
+                            >
+                              COMMUNICATE WITH MANAGER
+                            </button>
+                          </div>
                         </div>
                       </div>
                       <button
@@ -2171,7 +2584,7 @@ export default function Dashboard() {
                           .slice(0, 8)
                       ).map((item, idx) => (
                         <div key={idx} className="glass-card rounded-xl overflow-hidden border border-white/5 flex flex-col justify-between group">
-                          <div className={`aspect-square bg-gradient-to-br ${item.color} relative flex items-center justify-center overflow-hidden`}>
+                          <div className={`aspect-[4/3] bg-gradient-to-br ${item.color} relative flex items-center justify-center overflow-hidden`}>
                             <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent z-10" />
                             {item.image ? (
                               <img src={item.image} alt={item.name} className="w-full h-full object-cover scale-100 z-0" />
@@ -2265,26 +2678,36 @@ export default function Dashboard() {
                           </div>
                         </div>
 
-                        <button
-                          onClick={() => handleRegisterEvent(event.id)}
-                          disabled={registeringEventId === event.id}
-                          className={`w-full py-3 rounded-lg text-xs font-heading tracking-widest uppercase transition-all duration-300 cursor-pointer ${
-                            isRegistered
-                              ? "bg-green-500/10 border border-green-500/30 text-green-400 hover:bg-green-500/20 font-bold"
-                              : "btn-primary"
-                          }`}
-                        >
-                          {registeringEventId === event.id ? (
-                            <div className="flex items-center justify-center gap-2">
-                              <div className="w-3.5 h-3.5 border-2 border-t-transparent border-white rounded-full animate-spin" />
-                              <span>COMMITTING...</span>
-                            </div>
-                          ) : isRegistered ? (
-                            <span>✓ REGISTERED</span>
-                          ) : (
-                            <span>REGISTER FOR EVENT</span>
+                        <div className="flex flex-col gap-2">
+                          {(event as any).bracket && (
+                            <button
+                              onClick={() => setViewBracketTournament(event)}
+                              className="w-full py-2 rounded-lg text-[10px] font-heading tracking-widest uppercase border border-[rgba(var(--accent-color-rgb),0.25)] bg-[rgba(var(--accent-color-rgb),0.06)] text-[var(--accent-color)] hover:bg-[rgba(var(--accent-color-rgb),0.12)] transition-all duration-300 cursor-pointer flex items-center justify-center gap-1.5"
+                            >
+                              🏆 VIEW BRACKET
+                            </button>
                           )}
-                        </button>
+                          <button
+                            onClick={() => handleRegisterEvent(event.id)}
+                            disabled={registeringEventId === event.id}
+                            className={`w-full py-3 rounded-lg text-xs font-heading tracking-widest uppercase transition-all duration-300 cursor-pointer ${
+                              isRegistered
+                                ? "bg-green-500/10 border border-green-500/30 text-green-400 hover:bg-green-500/20 font-bold"
+                                : "btn-primary"
+                            }`}
+                          >
+                            {registeringEventId === event.id ? (
+                              <div className="flex items-center justify-center gap-2">
+                                <div className="w-3.5 h-3.5 border-2 border-t-transparent border-white rounded-full animate-spin" />
+                                <span>COMMITTING...</span>
+                              </div>
+                            ) : isRegistered ? (
+                              <span>✓ REGISTERED</span>
+                            ) : (
+                              <span>REGISTER FOR EVENT</span>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
@@ -2293,7 +2716,7 @@ export default function Dashboard() {
             )}
 
             {/* ADMIN TAB */}
-            {activeTab === "admin" && user?.role === "admin" && (
+            {activeTab === "admin" && (user?.role === "admin" || user?.role === "management") && (
               <motion.div
                 key="admin"
                 initial={{ opacity: 0, x: 20 }}
@@ -2304,36 +2727,40 @@ export default function Dashboard() {
               >
                 <div className="text-center max-w-xl mx-auto mb-6">
                   <h3 className="text-2xl sm:text-3xl font-heading font-black mb-2 tracking-wider uppercase">
-                    Admin <span className="gradient-text">Mainframe</span>
+                    {user?.role === "management" ? "Management" : "Admin"} <span className="gradient-text">Mainframe</span>
                   </h3>
                   <p className="text-gray-500 text-xs font-light">
-                    Direct access to security locks, player profiles, and merchandise inventory.
+                    {user?.role === "management"
+                      ? "Direct access to player profiles and assigned squad communications."
+                      : "Direct access to security locks, player profiles, and merchandise inventory."}
                   </p>
                 </div>
 
                 {/* Stats row */}
-                {adminStats ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--accent-color)] rounded-full blur-[60px] opacity-[0.02]" />
-                      <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-1">TOTAL PLAYERS</p>
-                      <h4 className="text-2xl font-heading font-black text-white">{adminStats.totalPlayers}</h4>
+                {user?.role === "admin" && (
+                  adminStats ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--accent-color)] rounded-full blur-[60px] opacity-[0.02]" />
+                        <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-1">TOTAL PLAYERS</p>
+                        <h4 className="text-2xl font-heading font-black text-white">{adminStats.totalPlayers}</h4>
+                      </div>
+                      <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-24 h-24 bg-green-500 rounded-full blur-[60px] opacity-[0.02]" />
+                        <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-1">REVENUE GENERATED</p>
+                        <h4 className="text-2xl font-heading font-black text-green-400">₹{(adminStats.totalRevenue || 0).toLocaleString()}</h4>
+                      </div>
+                      <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--cta-color)] rounded-full blur-[60px] opacity-[0.02]" />
+                        <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-1">ACTIVE COUPONS</p>
+                        <h4 className="text-2xl font-heading font-black text-[var(--cta-color)] text-glow-cta">{adminStats.activeCoupons}</h4>
+                      </div>
                     </div>
-                    <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-24 h-24 bg-green-500 rounded-full blur-[60px] opacity-[0.02]" />
-                      <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-1">REVENUE GENERATED</p>
-                      <h4 className="text-2xl font-heading font-black text-green-400">₹{(adminStats.totalRevenue || 0).toLocaleString()}</h4>
+                  ) : (
+                    <div className="py-6 text-center">
+                      <div className="w-5 h-5 border-2 border-t-transparent border-[var(--accent-color)] rounded-full animate-spin mx-auto" />
                     </div>
-                    <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--cta-color)] rounded-full blur-[60px] opacity-[0.02]" />
-                      <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-1">ACTIVE COUPONS</p>
-                      <h4 className="text-2xl font-heading font-black text-[var(--cta-color)] text-glow-cta">{adminStats.activeCoupons}</h4>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="py-6 text-center">
-                    <div className="w-5 h-5 border-2 border-t-transparent border-[var(--accent-color)] rounded-full animate-spin mx-auto" />
-                  </div>
+                  )
                 )}
 
                 {/* Player Management Section */}
@@ -2344,13 +2771,25 @@ export default function Dashboard() {
                       <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider">
                         Player Registry
                       </h4>
-                      <input
-                        type="text"
-                        placeholder="SEARCH USERNAME OR EMAIL..."
-                        value={adminSearch}
-                        onChange={(e) => setAdminSearch(e.target.value)}
-                        className="bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-[10px] rounded-lg px-3 py-2 outline-none font-sans max-w-xs w-full"
-                      />
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <input
+                          type="text"
+                          placeholder="SEARCH USERNAME OR EMAIL..."
+                          value={adminSearch}
+                          onChange={(e) => setAdminSearch(e.target.value)}
+                          className="bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-[10px] rounded-lg px-3 py-2 outline-none font-sans max-w-xs w-full"
+                        />
+                        <button
+                          onClick={downloadPlayerRegistry}
+                          title="Download player registry as CSV/Excel"
+                          className="shrink-0 flex items-center gap-1.5 px-3 py-2 bg-emerald-500/10 border border-emerald-500/25 hover:bg-emerald-500/20 hover:border-emerald-500/50 text-emerald-400 rounded-lg text-[9px] font-heading tracking-wider uppercase transition-all duration-300 cursor-pointer"
+                        >
+                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                          </svg>
+                          EXPORT
+                        </button>
+                      </div>
                     </div>
 
                     <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
@@ -2380,83 +2819,170 @@ export default function Dashboard() {
                               >
                                 EDIT
                               </button>
-                              <button
-                                onClick={() => handleAdminKickPlayer(player.id, player.username)}
-                                className="px-2.5 py-1.5 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 text-red-400 rounded text-[9px] font-heading font-bold cursor-pointer transition-all"
-                              >
-                                KICK
-                              </button>
+                              {user?.role === "admin" && (
+                                <button
+                                  onClick={() => handleAdminKickPlayer(player.id, player.username)}
+                                  className="px-2.5 py-1.5 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 text-red-400 rounded text-[9px] font-heading font-bold cursor-pointer transition-all"
+                                >
+                                  KICK
+                                </button>
+                              )}
                             </div>
                           </div>
                         ))}
                     </div>
                   </div>
 
-                  {/* Right Column: Coupon Generator */}
-                  <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
-                    <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider">
-                      Tournament Coupons
-                    </h4>
-                    <div className="space-y-3">
-                      <div>
-                        <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
-                          Coupon Bypass Code
-                        </label>
-                        <div className="flex gap-2">
-                          <input
-                            type="text"
-                            placeholder="E.G. KORE-100-FREE"
-                            value={newCouponCode}
-                            onChange={(e) => setNewCouponCode(e.target.value)}
-                            className="flex-1 bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-[10px] rounded-lg px-3 py-2 outline-none font-sans uppercase"
-                          />
+                  {/* Right Column: Coupon Generator (Admin) or Managed Squads (Management) */}
+                  {user?.role === "admin" ? (
+                    <div className="space-y-6">
+                      {/* Tournament Coupons */}
+                      <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
+                        <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider">
+                          Tournament Coupons
+                        </h4>
+                        <div className="space-y-3">
+                          <div>
+                            <label className="block text-[9px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                              Coupon Bypass Code
+                            </label>
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                placeholder="E.G. KORE-100-FREE"
+                                value={newCouponCode}
+                                onChange={(e) => setNewCouponCode(e.target.value)}
+                                className="flex-1 bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-[10px] rounded-lg px-3 py-2 outline-none font-sans uppercase"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+                                  setNewCouponCode(`KORE-100-${rand}`);
+                                }}
+                                className="px-2.5 py-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded text-[9px] font-heading transition-all cursor-pointer"
+                              >
+                                GEN
+                              </button>
+                            </div>
+                          </div>
+
                           <button
-                            type="button"
-                            onClick={() => {
-                              const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
-                              setNewCouponCode(`KORE-100-${rand}`);
-                            }}
-                            className="px-2.5 py-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded text-[9px] font-heading transition-all cursor-pointer"
+                            onClick={handleAdminCreateCoupon}
+                            className="btn-primary w-full py-2.5 text-[9px] font-heading tracking-wider"
                           >
-                            GEN
+                            CREATE ACCESS COUPON
                           </button>
+                        </div>
+
+                        <div className="border-t border-white/5 pt-4">
+                          <p className="text-[10px] font-heading font-bold text-gray-400 mb-3 uppercase">ACTIVE CODES</p>
+                          <div className="space-y-2 max-h-[180px] overflow-y-auto">
+                            {adminCoupons.map(c => (
+                              <div key={c.code} className="bg-black/30 p-2.5 rounded-lg border border-white/5 flex justify-between items-center text-[10px]">
+                                <span className="font-mono text-[var(--accent-color)] font-bold">{c.code}</span>
+                                <button
+                                  onClick={() => handleAdminDeleteCoupon(c.code)}
+                                  className="text-red-400 hover:text-red-300 font-heading cursor-pointer text-[8px] uppercase tracking-wider"
+                                >
+                                  DELETE
+                                </button>
+                              </div>
+                            ))}
+                            {adminCoupons.length === 0 && (
+                              <p className="text-gray-600 text-[10px] text-center font-mono py-2 uppercase">NO ACTIVE COUPONS</p>
+                            )}
+                          </div>
                         </div>
                       </div>
 
-                      <button
-                        onClick={handleAdminCreateCoupon}
-                        className="btn-primary w-full py-2.5 text-[9px] font-heading tracking-wider"
-                      >
-                        CREATE ACCESS COUPON
-                      </button>
+                      {/* Squad Assignments */}
+                      <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
+                        <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider">
+                          Squad Assignments
+                        </h4>
+                        <p className="text-gray-500 text-[10px] font-sans leading-relaxed">
+                          Assign a management member to any squad to manage their query chat portal.
+                        </p>
+                        
+                        <div className="space-y-4 max-h-[350px] overflow-y-auto pr-1">
+                          {adminTeams.map((team) => (
+                            <div key={team.id} className="bg-white/5 rounded-xl border border-white/5 p-4 space-y-3">
+                              <div className="flex justify-between items-start">
+                                <div>
+                                  <h5 className="font-heading text-xs font-bold text-white uppercase tracking-wider">{team.name}</h5>
+                                  <p className="text-[9px] text-gray-500 font-mono mt-0.5">Captain: {team.ownerName || "Unknown"}</p>
+                                  <p className="text-[9px] text-gray-400 font-sans mt-0.5">Manager: <span className="text-[var(--accent-color)] font-bold">{team.managerName || "Unassigned"}</span></p>
+                                </div>
+                              </div>
+                              
+                              <div className="space-y-1">
+                                <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1 font-mono">Assign Manager</label>
+                                <select
+                                  value={team.managerId || ""}
+                                  onChange={(e) => handleAssignTeamManager(team.id, e.target.value)}
+                                  className="w-full bg-black/40 border border-white/10 text-white text-[10px] rounded px-2 py-1 outline-none focus:border-[var(--accent-color)] font-sans"
+                                >
+                                  <option value="" className="bg-[#050008]">Unassigned</option>
+                                  {availableManagers.map((m) => (
+                                    <option key={m.id} value={m.id} className="bg-[#050008]">{m.username} ({m.email})</option>
+                                  ))}
+                                </select>
+                              </div>
+                            </div>
+                          ))}
+                          {adminTeams.length === 0 && (
+                            <p className="text-gray-500 text-xs italic font-sans py-4 text-center">No squads registered.</p>
+                          )}
+                        </div>
+                      </div>
                     </div>
-
-                    <div className="border-t border-white/5 pt-4">
-                      <p className="text-[10px] font-heading font-bold text-gray-400 mb-3 uppercase">ACTIVE CODES</p>
-                      <div className="space-y-2 max-h-[180px] overflow-y-auto">
-                        {adminCoupons.map(c => (
-                          <div key={c.code} className="bg-black/30 p-2.5 rounded-lg border border-white/5 flex justify-between items-center text-[10px]">
-                            <span className="font-mono text-[var(--accent-color)] font-bold">{c.code}</span>
+                  ) : user?.role === "management" ? (
+                    <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
+                      <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider">
+                        Managed Squads
+                      </h4>
+                      <p className="text-gray-500 text-[10px] font-sans leading-relaxed">
+                        Below are the teams assigned to you. Open their query chat to respond to their questions.
+                      </p>
+                      
+                      <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+                        {adminTeams.map((team) => (
+                          <div key={team.id} className="bg-white/5 rounded-xl border border-white/5 p-4 space-y-3">
+                            <div className="flex justify-between items-start">
+                              <div>
+                                <h5 className="font-heading text-xs font-bold text-white uppercase tracking-wider">{team.name}</h5>
+                                <p className="text-[9px] text-gray-500 font-mono mt-0.5">Members: {(team.members || []).length}</p>
+                              </div>
+                              <span className="text-[7px] font-heading bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/30 text-[var(--accent-color)] px-1.5 py-0.5 rounded uppercase tracking-wider font-bold">
+                                ASSIGNED
+                              </span>
+                            </div>
+                            
                             <button
-                              onClick={() => handleAdminDeleteCoupon(c.code)}
-                              className="text-red-400 hover:text-red-300 font-heading cursor-pointer text-[8px] uppercase tracking-wider"
+                              onClick={() => {
+                                setActiveChatTeamId(team.id);
+                                fetchTeamChat(team.id);
+                              }}
+                              className="btn-primary w-full py-2 text-[9px] font-heading tracking-wider cursor-pointer"
                             >
-                              DELETE
+                              OPEN QUERY CHAT
                             </button>
                           </div>
                         ))}
-                        {adminCoupons.length === 0 && (
-                          <p className="text-gray-600 text-[10px] text-center font-mono py-2 uppercase">NO ACTIVE COUPONS</p>
+                        {adminTeams.length === 0 && (
+                          <p className="text-gray-500 text-xs italic font-sans py-4 text-center">No squads assigned to you.</p>
                         )}
                       </div>
                     </div>
-                  </div>
+                  ) : null}
                 </div>
 
                 {/* Tournament Creation and Merchandise Section */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Tournaments Management */}
-                  <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
+                {user?.role === "admin" && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Tournaments Management */}
+                    <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
                     <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider border-b border-white/5 pb-2">
                       Tournaments Setup
                     </h4>
@@ -2563,6 +3089,182 @@ export default function Dashboard() {
                         ))}
                       </div>
                     </div>
+                  </div>
+
+                  {/* Championship Bracket Builder */}
+                  <div className="glass rounded-xl p-6 border border-white/5 md:col-span-2 space-y-5">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <span className="text-[var(--accent-color)]">🏆</span> Championship Bracket Builder
+                      </h4>
+                      {bracketSaved && <span className="text-[9px] font-mono text-emerald-400 tracking-wider animate-pulse">✓ SAVED TO FIRESTORE</span>}
+                    </div>
+
+                    {/* Step 1: Select tournament + team count */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Select Tournament</label>
+                        <select
+                          value={bracketTournamentId}
+                          onChange={(e) => loadExistingBracket(e.target.value)}
+                          className="w-full bg-black/40 border border-white/10 text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-[var(--accent-color)] font-sans"
+                        >
+                          <option value="" className="bg-[#050008]">-- Choose Tournament --</option>
+                          {tournamentsList.map(t => (
+                            <option key={t.id} value={t.id} className="bg-[#050008]">
+                              {t.title} {t.bracket ? "✓" : ""}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Format</label>
+                        <div className="flex gap-2">
+                          {([4, 8] as const).map(n => (
+                            <button
+                              key={n}
+                              onClick={() => { setBracketTeamCount(n); setBracketSlots(Array(n).fill("")); setBracketMatches([]); }}
+                              className={`flex-1 py-2 rounded-lg text-[10px] font-heading tracking-wider border transition-all duration-200 cursor-pointer ${bracketTeamCount === n ? "bg-[rgba(var(--accent-color-rgb),0.15)] border-[var(--accent-color)] text-[var(--accent-color)]" : "bg-black/30 border-white/10 text-gray-400 hover:border-white/20"}`}
+                            >
+                              {n} Teams
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Step 2: Seed Teams */}
+                    {bracketTournamentId && (
+                      <div>
+                        <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-2">Seed Teams — Pull from Registered or Type Manually</label>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {Array(bracketTeamCount).fill(0).map((_, i) => (
+                            <div key={i} className="relative">
+                              <span className="absolute -top-1.5 -left-1 text-[7px] font-mono text-[var(--accent-color)] bg-[#050008] px-1">#{i + 1}</span>
+                              <input
+                                list={`teams-datalist-${i}`}
+                                placeholder={`Team ${i + 1}`}
+                                value={bracketSlots[i] || ""}
+                                onChange={(e) => {
+                                  const s = [...bracketSlots];
+                                  s[i] = e.target.value;
+                                  setBracketSlots(s);
+                                }}
+                                className="w-full bg-black/40 border border-white/10 text-white text-[10px] rounded-lg px-2.5 py-2 outline-none focus:border-[var(--accent-color)] font-sans"
+                              />
+                              <datalist id={`teams-datalist-${i}`}>
+                                {adminTeams.map((t: any) => (
+                                  <option key={t.id} value={t.name} />
+                                ))}
+                              </datalist>
+                            </div>
+                          ))}
+                        </div>
+                        <button
+                          onClick={generateBracket}
+                          className="mt-3 btn-primary px-6 py-2 text-[10px] font-heading tracking-wider cursor-pointer"
+                        >
+                          ⚡ GENERATE BRACKET
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Step 3: Live Bracket Display */}
+                    {bracketMatches.length > 0 && (
+                      <div className="space-y-4 border-t border-white/5 pt-4">
+                        <p className="text-[10px] font-heading font-bold text-gray-400 uppercase tracking-wider">Bracket — Edit Matches, Set Winners & Schedule</p>
+
+                        {(bracketTeamCount === 8
+                          ? ["Quarter-Final", "Semi-Final", "Final"]
+                          : ["Semi-Final", "Final"]
+                        ).map(round => (
+                          <div key={round}>
+                            <p className="text-[9px] font-mono text-[var(--accent-color)] uppercase tracking-widest mb-2 flex items-center gap-2">
+                              <span className="h-[1px] flex-1 bg-[rgba(var(--accent-color-rgb),0.2)]" />
+                              {round}
+                              <span className="h-[1px] flex-1 bg-[rgba(var(--accent-color-rgb),0.2)]" />
+                            </p>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              {bracketMatches.filter(m => m.round === round).map(match => (
+                                <div key={match.id} className="bg-black/40 border border-white/8 rounded-xl p-3.5 space-y-2.5">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-[8px] font-mono text-gray-600 uppercase">{match.id}</span>
+                                    {match.winner && (
+                                      <span className="text-[8px] font-heading text-emerald-400 tracking-wider">🏆 {match.winner}</span>
+                                    )}
+                                  </div>
+
+                                  {/* Team 1 */}
+                                  <div className="flex items-center gap-2">
+                                    <input
+                                      value={match.team1}
+                                      onChange={(e) => updateMatchTeam(match.id, "team1", e.target.value)}
+                                      className={`flex-1 bg-black/30 border text-[10px] rounded px-2 py-1.5 outline-none font-sans text-white ${match.winner === match.team1 ? "border-emerald-500/50 bg-emerald-500/5" : "border-white/10 focus:border-[var(--accent-color)]"}`}
+                                      placeholder="Team 1"
+                                    />
+                                    <input
+                                      value={match.score1 || ""}
+                                      onChange={(e) => updateMatchScore(match.id, "score1", e.target.value)}
+                                      placeholder="SC"
+                                      className="w-10 bg-black/30 border border-white/10 text-[10px] text-center rounded px-1 py-1.5 outline-none font-mono text-white focus:border-[var(--accent-color)]"
+                                    />
+                                    <button
+                                      onClick={() => setBracketWinner(match.id, match.team1)}
+                                      disabled={!match.team1 || match.team1.startsWith("Winner of")}
+                                      className={`px-2 py-1.5 rounded text-[8px] font-heading tracking-wide border transition-all cursor-pointer ${match.winner === match.team1 ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-400" : "bg-white/5 border-white/10 text-gray-500 hover:border-white/20 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"}`}
+                                    >
+                                      WIN
+                                    </button>
+                                  </div>
+
+                                  {/* Team 2 */}
+                                  <div className="flex items-center gap-2">
+                                    <input
+                                      value={match.team2}
+                                      onChange={(e) => updateMatchTeam(match.id, "team2", e.target.value)}
+                                      className={`flex-1 bg-black/30 border text-[10px] rounded px-2 py-1.5 outline-none font-sans text-white ${match.winner === match.team2 ? "border-emerald-500/50 bg-emerald-500/5" : "border-white/10 focus:border-[var(--accent-color)]"}`}
+                                      placeholder="Team 2"
+                                    />
+                                    <input
+                                      value={match.score2 || ""}
+                                      onChange={(e) => updateMatchScore(match.id, "score2", e.target.value)}
+                                      placeholder="SC"
+                                      className="w-10 bg-black/30 border border-white/10 text-[10px] text-center rounded px-1 py-1.5 outline-none font-mono text-white focus:border-[var(--accent-color)]"
+                                    />
+                                    <button
+                                      onClick={() => setBracketWinner(match.id, match.team2)}
+                                      disabled={!match.team2 || match.team2.startsWith("Winner of")}
+                                      className={`px-2 py-1.5 rounded text-[8px] font-heading tracking-wide border transition-all cursor-pointer ${match.winner === match.team2 ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-400" : "bg-white/5 border-white/10 text-gray-500 hover:border-white/20 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"}`}
+                                    >
+                                      WIN
+                                    </button>
+                                  </div>
+
+                                  {/* Schedule */}
+                                  <div className="flex items-center gap-2 pt-1 border-t border-white/5">
+                                    <span className="text-[7px] font-mono text-gray-600 uppercase shrink-0">🕐 Scheduled:</span>
+                                    <input
+                                      type="datetime-local"
+                                      value={match.scheduledAt || ""}
+                                      onChange={(e) => updateMatchSchedule(match.id, e.target.value)}
+                                      className="flex-1 bg-black/30 border border-white/10 text-[9px] text-gray-300 rounded px-2 py-1 outline-none focus:border-[var(--accent-color)] font-mono"
+                                    />
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+
+                        <button
+                          onClick={saveBracket}
+                          disabled={bracketSaving}
+                          className="w-full btn-primary py-2.5 text-[10px] font-heading tracking-widest cursor-pointer disabled:opacity-50"
+                        >
+                          {bracketSaving ? "SAVING..." : bracketSaved ? "✓ BRACKET SAVED — CLICK TO UPDATE" : "💾 SAVE BRACKET TO FIRESTORE"}
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   {/* Merchandise Management */}
@@ -2730,6 +3432,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                 </div>
+              )}
               </motion.div>
             )}
 
@@ -3374,6 +4077,23 @@ export default function Dashboard() {
                       placeholder="Bio details..."
                     />
                   </div>
+
+                  {user?.role === "admin" && (
+                    <div className="mt-4">
+                      <label className="block text-[10px] font-heading tracking-wider uppercase text-gray-400 mb-1.5">
+                        System Role
+                      </label>
+                      <select
+                        value={editingPlayer.role || "player"}
+                        onChange={(e) => setEditingPlayer({ ...editingPlayer, role: e.target.value as any })}
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white rounded-lg p-2 outline-none font-sans"
+                      >
+                        <option value="player" className="bg-[#0a0015]">Player</option>
+                        <option value="management" className="bg-[#0a0015]">Management</option>
+                        <option value="admin" className="bg-[#0a0015]">Admin</option>
+                      </select>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex gap-3 pt-4">
@@ -3396,6 +4116,287 @@ export default function Dashboard() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* TEAM MANAGER CHAT MODAL OVERLAY */}
+      <AnimatePresence>
+        {activeChatTeamId && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="w-full max-w-lg glass rounded-2xl p-6 border border-[rgba(var(--accent-color-rgb),0.3)] shadow-[0_0_50px_rgba(var(--accent-color-rgb),0.15)] relative overflow-hidden flex flex-col h-[550px]"
+            >
+              {/* Corner brackets */}
+              <div className="absolute top-0 left-0 w-8 h-[2px] bg-[var(--accent-color)]" style={{ boxShadow: "0 0 10px var(--accent-color)" }} />
+              <div className="absolute top-0 left-0 w-[2px] h-8 bg-[var(--accent-color)]" style={{ boxShadow: "0 0 10px var(--accent-color)" }} />
+              <div className="absolute bottom-0 right-0 w-8 h-[2px] bg-[var(--cta-color)]" style={{ boxShadow: "0 0 10px var(--cta-color)" }} />
+              <div className="absolute bottom-0 right-0 w-[2px] h-8 bg-[var(--cta-color)]" style={{ boxShadow: "0 0 10px var(--cta-color)" }} />
+              
+              {/* Header */}
+              <div className="flex justify-between items-center border-b border-white/5 pb-4 mb-4">
+                <div>
+                  <h3 className="text-lg font-heading font-black tracking-wider text-white">COMMUNICATION PORTAL</h3>
+                  <p className="text-[10px] text-gray-500 mt-0.5 font-mono">
+                    {user?.role === "management" ? "Responding to Squad queries" : "Direct line to Team Manager"}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => activeChatTeamId && fetchTeamChat(activeChatTeamId)}
+                    className="p-1 hover:bg-white/5 rounded text-gray-400 hover:text-white cursor-pointer"
+                    title="Refresh Feed"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89M9 11l3-3 3 3" />
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setActiveChatTeamId(null);
+                      setChatMessages([]);
+                    }}
+                    className="text-gray-400 hover:text-white font-heading text-xs tracking-wider cursor-pointer uppercase"
+                  >
+                    CLOSE
+                  </button>
+                </div>
+              </div>
+
+              {/* Chat info (manager contact info) */}
+              {user?.role !== "management" && (managerName || managerPhone) && (
+                <div className="bg-black/40 border border-white/5 rounded-lg p-3 mb-4 text-[10px] space-y-1">
+                  <p className="text-gray-300">
+                    Manager: <span className="text-white font-bold">{managerName || "Assigned Manager"}</span>
+                  </p>
+                  {managerPhone && (
+                    <p className="text-gray-400 font-mono">
+                      Contact Phone: <span className="text-[var(--accent-color)] font-bold">{managerPhone}</span>
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Chat Message Logs */}
+              <div className="flex-1 overflow-y-auto space-y-3 pr-2 mb-4 font-sans text-xs scrollbar-thin">
+                {loadingChat ? (
+                  <div className="h-full flex items-center justify-center">
+                    <div className="w-6 h-6 border-2 border-t-transparent border-[var(--accent-color)] rounded-full animate-spin" />
+                  </div>
+                ) : chatMessages.length === 0 ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center text-gray-500 py-8">
+                    <span className="text-2xl mb-2">💬</span>
+                    <p className="font-heading text-[10px] tracking-wider uppercase">NO ACTIVE QUERY LOGS FOUND</p>
+                    <p className="text-[9px] mt-1">Queries are automatically deleted after 3 days to maintain channel optimization.</p>
+                  </div>
+                ) : (
+                  chatMessages.map((msg: any) => {
+                    const isSelf = msg.senderId === user?.id;
+                    return (
+                      <div
+                        key={msg.id}
+                        className={`flex flex-col max-w-[80%] ${
+                          isSelf ? "ml-auto items-end" : "mr-auto items-start"
+                        }`}
+                      >
+                        <span className="text-[8px] text-gray-500 mb-0.5 font-heading uppercase tracking-wider">
+                          {msg.senderName} • {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                        <div
+                          className={`p-3 rounded-xl border text-[11px] leading-relaxed break-words w-full ${
+                            isSelf
+                              ? "bg-[rgba(var(--accent-color-rgb),0.1)] border-[var(--accent-color)]/30 text-white rounded-br-none"
+                              : "bg-white/5 border-white/10 text-gray-200 rounded-bl-none"
+                          }`}
+                        >
+                          {msg.text}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Input Form */}
+              <form onSubmit={sendChatMessage} className="border-t border-white/5 pt-4 flex gap-2">
+                <input
+                  type="text"
+                  placeholder="TRANSMIT SECURE QUERY PACKET..."
+                  value={chatInputText}
+                  onChange={(e) => setChatInputText(e.target.value)}
+                  className="flex-1 bg-black/40 border border-white/10 hover:border-white/20 focus:border-[var(--accent-color)] text-white text-xs rounded-lg px-3 py-2 outline-none font-sans"
+                  required
+                />
+                <button
+                  type="submit"
+                  className="btn-primary px-4 py-2 text-[10px] font-heading tracking-wider cursor-pointer"
+                >
+                  TRANSMIT
+                </button>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── EDIT PROFILE MODAL ── */}
+      {editProfileOpen && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setEditProfileOpen(false)} />
+          <div className="relative w-full max-w-lg glass-card rounded-2xl border border-[rgba(var(--accent-color-rgb),0.25)] p-6 space-y-5 shadow-[0_0_60px_rgba(var(--accent-color-rgb),0.15)]">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-[9px] font-mono tracking-[0.3em] text-[var(--accent-color)] uppercase">OPERATIVE PROFILE</p>
+                <h3 className="text-lg font-heading font-black text-white tracking-wider mt-0.5">EDIT PROFILE</h3>
+              </div>
+              <button onClick={() => setEditProfileOpen(false)} className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/20 transition-all cursor-pointer text-sm">✕</button>
+            </div>
+
+            <form onSubmit={handleEditProfileSave} className="space-y-4 font-sans">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Username</label>
+                  <input
+                    type="text"
+                    value={epUsername}
+                    onChange={e => setEpUsername(e.target.value)}
+                    className="w-full bg-black/40 border border-white/10 text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-[var(--accent-color)] transition-colors"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">In-Game Tag</label>
+                  <input
+                    type="text"
+                    value={epGameTag}
+                    onChange={e => setEpGameTag(e.target.value)}
+                    placeholder="Name#TAG"
+                    className="w-full bg-black/40 border border-white/10 text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-[var(--accent-color)] transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Class / Role</label>
+                  <select
+                    value={epClass}
+                    onChange={e => { setEpClass(e.target.value); setEpAgent(agentsByClass[e.target.value]?.[0] || "Jett"); }}
+                    className="w-full bg-black/40 border border-white/10 text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-[var(--accent-color)] transition-colors"
+                  >
+                    {["Duelist","Initiator","Controller","Sentinel","Flex"].map(c => (
+                      <option key={c} value={c} className="bg-[#050008]">{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Main Agent</label>
+                  <select
+                    value={epAgent}
+                    onChange={e => setEpAgent(e.target.value)}
+                    className="w-full bg-black/40 border border-white/10 text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-[var(--accent-color)] transition-colors"
+                  >
+                    {(agentsByClass[epClass] || []).map(a => (
+                      <option key={a} value={a} className="bg-[#050008]">{a}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[8px] uppercase tracking-wider text-gray-500 mb-1">Bio</label>
+                <textarea
+                  value={epBio}
+                  onChange={e => setEpBio(e.target.value)}
+                  rows={3}
+                  placeholder="Your operative bio..."
+                  className="w-full bg-black/40 border border-white/10 text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-[var(--accent-color)] transition-colors resize-none"
+                />
+              </div>
+
+              <div className="flex gap-3 pt-1">
+                <button type="button" onClick={() => setEditProfileOpen(false)} className="flex-1 py-2.5 border border-white/10 hover:border-white/20 text-gray-400 hover:text-white rounded-xl text-[10px] font-heading tracking-wider transition-all cursor-pointer">
+                  CANCEL
+                </button>
+                <button type="submit" disabled={epSaving} className="flex-1 btn-primary py-2.5 text-[10px] font-heading tracking-wider cursor-pointer disabled:opacity-50">
+                  {epSaving ? "SAVING..." : "SAVE CHANGES"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── BRACKET VIEWER MODAL (Players) ── */}
+      {viewBracketTournament && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/85 backdrop-blur-sm" onClick={() => setViewBracketTournament(null)} />
+          <div className="relative w-full max-w-3xl glass-card rounded-2xl border border-[rgba(var(--accent-color-rgb),0.25)] p-6 space-y-5 max-h-[90vh] overflow-y-auto shadow-[0_0_60px_rgba(var(--accent-color-rgb),0.12)]">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-[9px] font-mono tracking-[0.3em] text-[var(--accent-color)] uppercase">Single Elimination</p>
+                <h3 className="text-lg font-heading font-black text-white tracking-wider mt-0.5">🏆 {viewBracketTournament.title}</h3>
+              </div>
+              <button onClick={() => setViewBracketTournament(null)} className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white transition-all cursor-pointer text-sm">✕</button>
+            </div>
+
+            {viewBracketTournament.bracket ? (
+              <div className="space-y-5">
+                {viewBracketTournament.bracket.rounds.map((round: string) => (
+                  <div key={round}>
+                    <p className="text-[9px] font-mono text-[var(--accent-color)] uppercase tracking-widest mb-2 flex items-center gap-2">
+                      <span className="h-[1px] flex-1 bg-[rgba(var(--accent-color-rgb),0.2)]" />
+                      {round}
+                      <span className="h-[1px] flex-1 bg-[rgba(var(--accent-color-rgb),0.2)]" />
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {viewBracketTournament.bracket.matches.filter((m: any) => m.round === round).map((match: any) => (
+                        <div key={match.id} className="bg-black/40 border border-white/8 rounded-xl p-3.5 space-y-2">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-[8px] font-mono text-gray-600">{match.id}</span>
+                            {match.scheduledAt && (
+                              <span className="text-[8px] font-mono text-gray-500">🕐 {new Date(match.scheduledAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</span>
+                            )}
+                          </div>
+                          {[
+                            { name: match.team1, score: match.score1 },
+                            { name: match.team2, score: match.score2 },
+                          ].map((team, ti) => (
+                            <div key={ti} className={`flex items-center justify-between px-3 py-2 rounded-lg border transition-all ${match.winner === team.name ? "bg-emerald-500/10 border-emerald-500/40" : "bg-white/3 border-white/8"}`}>
+                              <div className="flex items-center gap-2">
+                                {match.winner === team.name && <span className="text-[10px]">🏆</span>}
+                                <span className={`text-[11px] font-heading font-bold ${match.winner === team.name ? "text-emerald-300" : "text-white"}`}>{team.name || "TBD"}</span>
+                              </div>
+                              {team.score && <span className="text-[11px] font-mono font-bold text-[var(--accent-color)]">{team.score}</span>}
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                {viewBracketTournament.bracket.matches.find((m: any) => m.round === "Final")?.winner && (
+                  <div className="text-center py-4 border border-[rgba(var(--accent-color-rgb),0.25)] rounded-xl bg-[rgba(var(--accent-color-rgb),0.05)]">
+                    <p className="text-[9px] font-mono text-gray-500 uppercase tracking-widest mb-1">Tournament Champion</p>
+                    <p className="text-2xl font-heading font-black gradient-text">🏆 {viewBracketTournament.bracket.matches.find((m: any) => m.round === "Final").winner}</p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-12 text-gray-500 font-mono text-xs">
+                NO BRACKET CONFIGURED FOR THIS TOURNAMENT YET.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   );
 }

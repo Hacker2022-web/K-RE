@@ -52,6 +52,12 @@ const members: Member[] = [
         icon: "👑",
         tooltip: "Syndicate Founder & CEO",
         theme: "purple",
+      },
+      {
+        name: "SPIDER",
+        icon: "/team/spiderman_badge.jpg",
+        tooltip: "The KØRE Syndicate Spider-Man Badge",
+        theme: "red",
       }
     ],
   },
@@ -189,6 +195,12 @@ const members: Member[] = [
         icon: "🎥",
         tooltip: "Content Creator",
         theme: "cyan",
+      },
+      {
+        name: "SPIDER",
+        icon: "/team/spiderman_badge.jpg",
+        tooltip: "The KØRE Syndicate Spider-Man Badge",
+        theme: "red",
       }
     ],
   },
@@ -284,6 +296,28 @@ const members: Member[] = [
     ],
   },
   {
+    id: "raiden",
+    name: "Raiden",
+    role: "Complaint Staff",
+    code: "OP-9999",
+    status: "ACTIVE",
+    accentColor: "#ff3333", // Red
+    hudStyle: "radar",
+    clearance: "LEVEL 3 (FIELD)",
+    sector: "MODERATION",
+    image: "/team/raiden.jpg",
+    instagramUrl: "https://www.instagram.com/_nash_001/",
+    quote: "Resolving conflicts, maintaining integrity.",
+    badges: [
+      {
+        name: "STAFF",
+        icon: "⚖️",
+        tooltip: "Conflict Resolution Staff",
+        theme: "red",
+      }
+    ],
+  },
+  {
     id: "gamingin",
     name: "gaming.in.",
     subName: "Priyanshu",
@@ -315,6 +349,7 @@ const members: Member[] = [
     hudStyle: "scanning",
     clearance: "LEVEL 3 (FIELD)",
     sector: "TEAM OPS",
+    instagramUrl: "https://www.instagram.com/killua.dexd_/",
     quote: "Synchronizing the line-up, unlocking potential.",
     badges: [
       {
@@ -342,26 +377,6 @@ const members: Member[] = [
         icon: "🎮",
         tooltip: "Esports Team Manager",
         theme: "green",
-      }
-    ],
-  },
-  {
-    id: "raiden",
-    name: "Raiden",
-    role: "Complaint Staff",
-    code: "OP-9999",
-    status: "ACTIVE",
-    accentColor: "#ff3333", // Red
-    hudStyle: "radar",
-    clearance: "LEVEL 3 (FIELD)",
-    sector: "MODERATION",
-    quote: "Resolving conflicts, maintaining integrity.",
-    badges: [
-      {
-        name: "STAFF",
-        icon: "⚖️",
-        tooltip: "Conflict Resolution Staff",
-        theme: "red",
       }
     ],
   },
@@ -528,7 +543,7 @@ export default function MembersSection() {
                 / Syndicate /
               </p>
               <h3 className="text-2xl sm:text-3xl font-heading font-black leading-[1.2] text-white">
-                The Core Syndicate: uniting elite talent for <span className="gradient-text">competitive dominance</span>
+                The KØRE Syndicate: uniting elite talent for <span className="gradient-text">competitive dominance</span>
               </h3>
               <p className="text-xs text-gray-500 leading-relaxed font-sans max-w-md">
                 Meet the operations officers, production staff, community builders, and managers running the KØRE ecosystem behind the scenes.
@@ -636,86 +651,87 @@ function MemberCard({ member, getHudPlaceholder }: MemberCardProps) {
         style={{ filter: 'drop-shadow(0 0 3px var(--accent-color))' }}
       />
 
-      {/* Image & overlap button wrapped in a relative wrapper for absolute layout stability */}
-      <div className="relative overflow-visible">
-        {/* Dossier Image Container (aspect-4/3 is smaller and shorter) */}
-        <div 
-          className="aspect-[4/3] bg-gradient-to-b from-[#0a0215] to-[#120524] relative overflow-hidden z-10 transition-colors duration-500"
-          style={{
-            clipPath: "url(#member-card-clip)",
-            WebkitClipPath: "url(#member-card-clip)",
-          }}
-        >
-          {/* Holographic scanning overlay lines */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-purple-500/5 to-cyan-500/5 mix-blend-overlay" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(var(--accent-color-rgb),0.06)_0%,transparent_80%)]" />
-
-          {/* Telemetry info */}
-          <div className="absolute top-2.5 right-2.5 flex items-center gap-1 font-mono text-[6px] text-gray-500 tracking-wider">
-            <span className="w-1.5 h-1.5 rounded-full animate-ping" style={{ backgroundColor: member.accentColor }} />
-            <span>{isSpicy ? "OP-POOKIE" : member.code}</span>
-          </div>
-
-          {/* Status */}
-          <div className="absolute top-2.5 left-2.5 font-mono text-[6px] font-bold tracking-widest animate-pulse" style={{ color: member.accentColor }}>
-            {isSpicy ? "POOKIE_SYS_ACTIVE 🎀" : "SYS_SEC_OK"}
-          </div>
-
-          {/* HUD Graphic visuals or real dossier photo */}
-          {member.image ? (
+      {/* Image & overlap button — full image box for photo members, slim accent strip for no-image */}
+      {member.image ? (
+        <div className="relative overflow-visible">
+          {/* Full dossier image container */}
+          <div 
+            className="aspect-[4/3] bg-gradient-to-b from-[#0a0215] to-[#120524] relative overflow-hidden z-10 transition-colors duration-500"
+            style={{
+              clipPath: "url(#member-card-clip)",
+              WebkitClipPath: "url(#member-card-clip)",
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-purple-500/5 to-cyan-500/5 mix-blend-overlay" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(var(--accent-color-rgb),0.06)_0%,transparent_80%)]" />
+            <div className="absolute top-2.5 right-2.5 flex items-center gap-1 font-mono text-[6px] text-gray-500 tracking-wider">
+              <span className="w-1.5 h-1.5 rounded-full animate-ping" style={{ backgroundColor: member.accentColor }} />
+              <span>{isSpicy ? "OP-POOKIE" : member.code}</span>
+            </div>
+            <div className="absolute top-2.5 left-2.5 font-mono text-[6px] font-bold tracking-widest animate-pulse" style={{ color: member.accentColor }}>
+              {isSpicy ? "POOKIE_SYS_ACTIVE 🎀" : "SYS_SEC_OK"}
+            </div>
             <div className="absolute inset-0 z-0">
               <img 
                 src={member.image} 
                 alt={member.name} 
                 className="w-full h-full object-cover opacity-60 group-hover:opacity-90 transition-all duration-500 group-hover:scale-105"
               />
-              {/* Overlay CRT scanner lines inside image */}
               <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.35)_50%,rgba(255,255,255,0.01)_50%)] bg-[size:100%_4px] mix-blend-overlay" />
             </div>
+            <div className="absolute inset-0 bg-[rgba(var(--accent-color-rgb),0.015)] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          </div>
+          {/* Arrow button */}
+          {member.instagramUrl ? (
+            <a 
+              href={member.instagramUrl} target="_blank" rel="noopener noreferrer"
+              onClick={(e) => { e.stopPropagation(); playClick(); }}
+              className="absolute left-[30%] bottom-0 -translate-x-1/2 translate-y-1/2 z-20 w-8 h-8 rounded-full flex items-center justify-center bg-[#0b0410] border border-[rgba(var(--accent-color-rgb),0.25)] text-gray-500 hover:text-white hover:border-[rgba(var(--accent-color-rgb),0.6)] hover:shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.4)] transition-all duration-500 cursor-pointer"
+            >
+              <svg className="w-3.5 h-3.5 transition-transform duration-500 hover:rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </a>
           ) : (
-            getHudPlaceholder(member)
+            <button className="absolute left-[30%] bottom-0 -translate-x-1/2 translate-y-1/2 z-20 w-8 h-8 rounded-full flex items-center justify-center bg-[#0b0410] border border-[rgba(var(--accent-color-rgb),0.25)] text-gray-500 group-hover:text-white group-hover:border-[rgba(var(--accent-color-rgb),0.6)] group-hover:shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.4)] transition-all duration-500 cursor-pointer">
+              <svg className="w-3.5 h-3.5 transition-transform duration-500 group-hover:rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
           )}
-
-          {/* Hover overlay */}
-          <div className="absolute inset-0 bg-[rgba(var(--accent-color-rgb),0.015)] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         </div>
-
-        {/* Diagonal overlap arrow button (nestled in bottom-left notch, stays aligned on image bottom) */}
-        {member.instagramUrl ? (
-          <a 
-            href={member.instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => {
-              e.stopPropagation();
-              playClick();
-            }}
-            className="absolute left-[30%] bottom-0 -translate-x-1/2 translate-y-1/2 z-20 w-8 h-8 rounded-full flex items-center justify-center bg-[#0b0410] border border-[rgba(var(--accent-color-rgb),0.25)] text-gray-500 hover:text-white hover:border-[rgba(var(--accent-color-rgb),0.6)] hover:shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.4)] transition-all duration-500 cursor-pointer"
+      ) : (
+        /* No-image: ultra-slim accent bar — card stays compact, text-only rectangle */
+        <div className="relative overflow-visible">
+          <div
+            className="h-10 rounded-xl relative overflow-hidden z-10 flex items-center px-3 gap-2"
+            style={{ background: `linear-gradient(90deg, ${member.accentColor}18, transparent)`, border: `1px solid ${member.accentColor}30` }}
           >
-            <svg 
-              className="w-3.5 h-3.5 transition-transform duration-500 hover:rotate-45" 
-              fill="none" 
-              viewBox="0 0 24 24" 
-              stroke="currentColor"
+            {/* Pulsing dot */}
+            <span className="w-1.5 h-1.5 rounded-full animate-ping shrink-0" style={{ backgroundColor: member.accentColor }} />
+            <span className="font-mono text-[7px] tracking-widest uppercase" style={{ color: member.accentColor }}>SYS_SEC_OK</span>
+            <span className="ml-auto font-mono text-[7px] text-gray-600">{member.code}</span>
+          </div>
+          {/* Arrow button anchored to the bar */}
+          {member.instagramUrl ? (
+            <a 
+              href={member.instagramUrl} target="_blank" rel="noopener noreferrer"
+              onClick={(e) => { e.stopPropagation(); playClick(); }}
+              className="absolute left-[30%] bottom-0 -translate-x-1/2 translate-y-1/2 z-20 w-7 h-7 rounded-full flex items-center justify-center bg-[#0b0410] border border-[rgba(var(--accent-color-rgb),0.25)] text-gray-500 hover:text-white hover:border-[rgba(var(--accent-color-rgb),0.6)] hover:shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.4)] transition-all duration-500 cursor-pointer"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
-          </a>
-        ) : (
-          <button 
-            className="absolute left-[30%] bottom-0 -translate-x-1/2 translate-y-1/2 z-20 w-8 h-8 rounded-full flex items-center justify-center bg-[#0b0410] border border-[rgba(var(--accent-color-rgb),0.25)] text-gray-500 group-hover:text-white group-hover:border-[rgba(var(--accent-color-rgb),0.6)] group-hover:shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.4)] transition-all duration-500 cursor-pointer"
-          >
-            <svg 
-              className="w-3.5 h-3.5 transition-transform duration-500 group-hover:rotate-45" 
-              fill="none" 
-              viewBox="0 0 24 24" 
-              stroke="currentColor"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
-          </button>
-        )}
-      </div>
+              <svg className="w-3 h-3 transition-transform duration-500 hover:rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </a>
+          ) : (
+            <button className="absolute left-[30%] bottom-0 -translate-x-1/2 translate-y-1/2 z-20 w-7 h-7 rounded-full flex items-center justify-center bg-[#0b0410] border border-[rgba(var(--accent-color-rgb),0.25)] text-gray-500 group-hover:text-white group-hover:border-[rgba(var(--accent-color-rgb),0.6)] group-hover:shadow-[0_0_15px_rgba(var(--accent-color-rgb),0.4)] transition-all duration-500 cursor-pointer">
+              <svg className="w-3 h-3 transition-transform duration-500 group-hover:rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Info Body (Opens up more vertical space for additional details) */}
       <div className="pt-4 pb-0.5 px-0.5 flex flex-col justify-end">
@@ -727,7 +743,13 @@ function MemberCard({ member, getHudPlaceholder }: MemberCardProps) {
             {member.badges?.map((badge, idx) => (
               <div key={idx} className="relative group/badge inline-flex items-center">
                 <span className={`cursor-help px-1.5 py-0.5 rounded text-[8px] font-heading font-black tracking-wider uppercase border transition-all duration-300 flex items-center gap-1 ${getBadgeClasses(badge.theme)}`}>
-                  {badge.icon && <span className="text-[9px] leading-none">{badge.icon}</span>}
+                  {badge.icon && (
+                    badge.icon.startsWith("/") || badge.icon.startsWith("http") ? (
+                      <img src={badge.icon} alt={badge.name} className="w-3.5 h-3.5 object-contain rounded-full inline-block" />
+                    ) : (
+                      <span className="text-[9px] leading-none">{badge.icon}</span>
+                    )
+                  )}
                   <span>{badge.name}</span>
                 </span>
                 {/* Tooltip */}

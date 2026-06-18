@@ -41,8 +41,14 @@ export async function POST(request: Request) {
         "arykuumar7@gmail.com",
         "sahil.singh.resumecopy@gmail.com"
       ];
+      const MANAGEMENT_EMAILS = [
+        "singey2169@gmail.com",
+        "xgod281226@gmail.com"
+      ];
 
       const isAdminEmail = ADMIN_EMAILS.includes(email.toLowerCase());
+      const isManagementEmail = MANAGEMENT_EMAILS.includes(email.toLowerCase());
+      const userRole: "admin" | "player" | "management" = isAdminEmail ? "admin" : isManagementEmail ? "management" : "player";
 
       // Create new user record
       user = {
@@ -56,13 +62,13 @@ export async function POST(request: Request) {
         instagramFollowed: false,
         teamId: null,
         registeredEvents: [],
-        role: isAdminEmail ? "admin" : "player"
+        role: userRole
       };
 
       db.users.push(user);
       await writeDb(db);
     } else {
-      // Sync/update role if email is in the admin whitelist but not set to admin in the db
+      // Sync/update role if email is in whitelist
       const ADMIN_EMAILS = [
         "admin@kore.com",
         "aamir.sayyed130904@gmail.com",
@@ -71,8 +77,14 @@ export async function POST(request: Request) {
         "arykuumar7@gmail.com",
         "sahil.singh.resumecopy@gmail.com"
       ];
+      const MANAGEMENT_EMAILS = [
+        "singey2169@gmail.com",
+        "xgod281226@gmail.com"
+      ];
       const isAdminEmail = ADMIN_EMAILS.includes(email.toLowerCase());
-      const expectedRole = isAdminEmail ? "admin" : "player";
+      const isManagementEmail = MANAGEMENT_EMAILS.includes(email.toLowerCase());
+      const expectedRole = isAdminEmail ? "admin" : isManagementEmail ? "management" : "player";
+      
       if (user.role !== expectedRole) {
         user.role = expectedRole;
         await writeDb(db);

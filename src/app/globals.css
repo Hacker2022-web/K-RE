@@ -168,22 +168,26 @@ body {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   border-radius: 0.5rem;
-  background: linear-gradient(135deg, var(--cta-color), #7c3aed);
+  background: rgba(var(--accent-color-rgb), 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: white;
-  border: none;
+  border: 1px solid rgba(var(--accent-color-rgb), 0.4);
   position: relative;
   overflow: hidden;
-  transition: all 0.3s ease;
-  box-shadow: 0 0 20px rgba(var(--cta-color-rgb), 0.3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 12px rgba(var(--accent-color-rgb), 0.15);
+  z-index: 1;
 }
 
 .btn-primary::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, var(--accent-color), var(--cta-color));
+  background: linear-gradient(135deg, rgba(var(--cta-color-rgb), 0.9), rgba(var(--accent-color-rgb), 0.9));
   opacity: 0;
   transition: opacity 0.3s ease;
+  z-index: -1;
 }
 
 .btn-primary:hover::before {
@@ -191,8 +195,10 @@ body {
 }
 
 .btn-primary:hover {
-  box-shadow: 0 0 30px rgba(var(--cta-color-rgb), 0.6), 0 0 60px rgba(var(--cta-color-rgb), 0.25);
+  box-shadow: 0 0 25px rgba(var(--accent-color-rgb), 0.55), 0 0 40px rgba(var(--cta-color-rgb), 0.25);
+  border-color: var(--accent-color);
   transform: translateY(-2px);
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.6);
 }
 
 .btn-primary span {
@@ -214,7 +220,7 @@ body {
   border-radius: 0.5rem;
   background: transparent;
   color: white;
-  border: 1px solid rgba(var(--accent-color-rgb), 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   position: relative;
   overflow: hidden;
   transition: all 0.3s ease;
@@ -222,9 +228,9 @@ body {
 
 .btn-secondary:hover {
   border-color: var(--accent-color);
-  box-shadow: 0 0 25px rgba(var(--accent-color-rgb), 0.35), inset 0 0 25px rgba(var(--accent-color-rgb), 0.05);
+  box-shadow: 0 0 20px rgba(var(--accent-color-rgb), 0.25), inset 0 0 15px rgba(var(--accent-color-rgb), 0.05);
   transform: translateY(-2px);
-  background: rgba(var(--accent-color-rgb), 0.1);
+  background: rgba(var(--accent-color-rgb), 0.08);
 }
 
 .input-field {
