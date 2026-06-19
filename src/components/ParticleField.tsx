@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useCyberTheme } from "@/lib/CyberThemeContext";
 
 export default function ParticleField() {
+  const { graphicsMode } = useCyberTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (graphicsMode === "eco") return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -26,8 +30,8 @@ export default function ParticleField() {
     resize();
     window.addEventListener("resize", resize);
 
-    const PARTICLE_COUNT = 100;
-    const CONNECTION_DIST = 150;
+    const PARTICLE_COUNT = graphicsMode === "performance" ? 40 : 100;
+    const CONNECTION_DIST = graphicsMode === "performance" ? 110 : 150;
     const MOUSE_RADIUS = 200;
 
     const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
@@ -105,7 +109,9 @@ export default function ParticleField() {
       window.removeEventListener("resize", resize);
       document.removeEventListener("mousemove", onMouse);
     };
-  }, []);
+  }, [graphicsMode]);
+
+  if (graphicsMode === "eco") return null;
 
   return (
     <canvas

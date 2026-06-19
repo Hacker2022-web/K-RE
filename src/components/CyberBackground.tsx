@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useCyberTheme } from "@/lib/CyberThemeContext";
 
 export default function CyberBackground() {
-  const { accentRgb } = useCyberTheme();
+  const { accentRgb, graphicsMode } = useCyberTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // Normalize theme RGB string "r, g, b" to array of floats [0..1]
@@ -12,6 +12,8 @@ export default function CyberBackground() {
   const normalizedColor = colorParts.map((val) => val / 255);
 
   useEffect(() => {
+    if (graphicsMode === "eco") return;
+
     const canvasEl = canvasRef.current;
     if (!canvasEl) return;
 
@@ -39,6 +41,7 @@ export default function CyberBackground() {
       }
     `;
 
+    const loops = graphicsMode === "performance" ? 6 : 15;
     const fsSource = `
       precision mediump float;
       varying vec2 vUv;
@@ -56,7 +59,7 @@ export default function CyberBackground() {
         vec2 sine_acc = vec2(0.0);
         vec2 res = vec2(0.0);
         float scale = 8.0;
-        for (int j = 0; j < 15; j++) {
+        for (int j = 0; j < ${loops}; j++) {
           uv = rotate(uv, 1.0);
           sine_acc = rotate(sine_acc, 1.0);
           vec2 layer = uv * scale + float(j) + sine_acc - t;
@@ -152,7 +155,8 @@ export default function CyberBackground() {
     // Resize logic
     function resizeCanvas() {
       if (!canvasEl || !gl) return;
-      const devicePixelRatio = Math.min(window.devicePixelRatio, 2);
+      const maxDpr = graphicsMode === "performance" ? 1.0 : 2.0;
+      const devicePixelRatio = Math.min(window.devicePixelRatio, maxDpr);
       canvasEl.width = window.innerWidth * devicePixelRatio;
       canvasEl.height = window.innerHeight * devicePixelRatio;
       if (uniforms && uniforms.u_ratio) {
@@ -213,7 +217,9 @@ export default function CyberBackground() {
         }
       }
     };
-  }, [accentRgb]); // Re-run when color updates to reinitialize WebGL uniforms and context cleanly
+  }, [accentRgb, graphicsMode]); // Re-run when color or graphics mode updates to reinitialize WebGL context cleanly
+
+  if (graphicsMode === "eco") return null;
 
   return (
     <canvas
