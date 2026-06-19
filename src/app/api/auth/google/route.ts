@@ -60,6 +60,7 @@ export async function POST(request: Request) {
         isOnboarded: false,
         discordJoined: false,
         instagramFollowed: false,
+        youtubeSubscribed: false,
         teamId: null,
         registeredEvents: [],
         role: userRole

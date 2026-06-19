@@ -8,6 +8,13 @@ import { CyberThemeProvider } from "@/lib/CyberThemeContext";
 import GraphicsModeClassSetter from "@/components/GraphicsModeClassSetter";
 import { AuthProvider } from "@/lib/AuthContext";
 import { CyberAudioProvider } from "@/lib/CyberAudioContext";
+import { PookieProvider } from "@/lib/PookieContext";
+import HeartsRain from "@/components/HeartsRain";
+import BroadcastBanner from "@/components/BroadcastBanner";
+import SakuraRain from "@/components/SakuraRain";
+import ScanlineOverlay from "@/components/ScanlineOverlay";
+import CursorTrail from "@/components/CursorTrail";
+import SoundboardWidget from "@/components/SoundboardWidget";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,18 +48,26 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${orbitron.variable} antialiased`}
     >
       <body className="bg-[#050008] text-white overflow-x-hidden">
-        <CyberThemeProvider>
-          <CyberAudioProvider>
-            <AuthProvider>
-              <GraphicsModeClassSetter />
-              <CustomCursor />
-              <ScrollProgressBar />
-              <SmoothScrollProvider>
-                {children}
-              </SmoothScrollProvider>
-            </AuthProvider>
-          </CyberAudioProvider>
-        </CyberThemeProvider>
+        <PookieProvider>
+          <CyberThemeProvider>
+            <CyberAudioProvider>
+              <AuthProvider>
+                <GraphicsModeClassSetter />
+                <HeartsRain />
+                <SakuraRain />
+                <ScanlineOverlay />
+                <CursorTrail />
+                <SoundboardWidget />
+                <BroadcastBanner />
+                <CustomCursor />
+                <ScrollProgressBar />
+                <SmoothScrollProvider>
+                  {children}
+                </SmoothScrollProvider>
+              </AuthProvider>
+            </CyberAudioProvider>
+          </CyberThemeProvider>
+        </PookieProvider>
       </body>
     </html>
   );

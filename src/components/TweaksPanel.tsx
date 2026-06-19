@@ -23,8 +23,10 @@ export default function TweaksPanel() {
   const [isOpen, setIsOpen] = useState(true);
 
   const accentOptions: { value: AccentColor; label: string; bg: string }[] = [
+    { value: "rgb", label: "RGB Cycle", bg: "bg-gradient-to-r from-red-500 via-green-500 to-blue-500 animate-[spin_3s_linear_infinite]" },
+    { value: "red", label: "Red", bg: "bg-[#ff3333]" },
     { value: "cyan", label: "Cyan", bg: "bg-[#00f3ff]" },
-    { value: "magenta", label: "Pink", bg: "bg-[#ff0055]" },
+    { value: "magenta", label: "Pink", bg: "bg-[#ff00d4]" },
     { value: "purple", label: "Purple", bg: "bg-[#a855f7]" },
     { value: "amber", label: "Gold", bg: "bg-[#ffaa00]" },
     { value: "green", label: "Green", bg: "bg-[#39ff14]" },

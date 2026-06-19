@@ -52,12 +52,6 @@ const members: Member[] = [
         icon: "👑",
         tooltip: "Syndicate Founder & CEO",
         theme: "purple",
-      },
-      {
-        name: "SPIDER",
-        icon: "/team/spiderman_badge.jpg",
-        tooltip: "The KØRE Syndicate Spider-Man Badge",
-        theme: "red",
       }
     ],
   },
@@ -104,6 +98,12 @@ const members: Member[] = [
         icon: "💻",
         tooltip: "Lead Developer & CTO",
         theme: "gold",
+      },
+      {
+        name: "SPIDER",
+        icon: "/team/spiderman_badge.jpg",
+        tooltip: "The KØRE Syndicate Spider-Man Badge",
+        theme: "red",
       }
     ],
   },
@@ -119,7 +119,7 @@ const members: Member[] = [
     clearance: "LEVEL 4 (SENIOR)",
     sector: "MEDIA / CAST",
     image: "/team/veronica.png",
-    instagramUrl: "https://www.instagram.com/veronica_xox1/",
+    instagramUrl: "https://www.instagram.com/arshiiiverse/",
     quote: "Always hallucinating, reality is just a glitch.",
     badges: [
       {

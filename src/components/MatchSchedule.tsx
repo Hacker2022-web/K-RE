@@ -34,7 +34,7 @@ interface MatchNode {
   y: number;
 }
 
-const matchNodes: MatchNode[] = [
+const defaultMatchNodes: MatchNode[] = [
   // Quarterfinals
   {
     id: "q1",
@@ -263,6 +263,104 @@ export default function MatchSchedule() {
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [selectedMatch, setSelectedMatch] = useState<MatchNode | null>(null);
 
+  const [matchNodes, setMatchNodes] = useState<MatchNode[]>([]);
+  const [liveTeamCount, setLiveTeamCount] = useState<number>(8);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchLiveBracket = async () => {
+      try {
+        const res = await fetch("/api/tournaments");
+        if (res.ok) {
+          const data = await res.json();
+          const champTournament = data.tournaments?.find((t: any) => 
+            t.id === "champ-series" || 
+            t.id === "k-re-championship-series" ||
+            t.id === "kore-championship-series" ||
+            t.title.toLowerCase().includes("championship series") ||
+            t.title.toLowerCase().includes("championship")
+          );
+          if (champTournament && champTournament.bracket && champTournament.bracket.matches && champTournament.bracket.matches.length > 0) {
+            const bracket = champTournament.bracket;
+            const liveMatches: MatchNode[] = [];
+            const teamCount = bracket.teamCount || 8;
+
+            bracket.matches.forEach((m: any) => {
+              let x = 80;
+              let y = 80;
+
+              let roundType: "quarter" | "semi" | "final" = "quarter";
+              if (m.round === "Semi-Final") roundType = "semi";
+              else if (m.round === "Final") roundType = "final";
+
+              if (teamCount === 8) {
+                if (m.id === "QF-1") { x = 80; y = 80; }
+                else if (m.id === "QF-2") { x = 80; y = 260; }
+                else if (m.id === "QF-3") { x = 80; y = 440; }
+                else if (m.id === "QF-4") { x = 80; y = 620; }
+                else if (m.id === "SF-1") { x = 380; y = 170; }
+                else if (m.id === "SF-2") { x = 380; y = 530; }
+                else if (m.id === "F-1") { x = 680; y = 350; }
+              } else {
+                if (m.id === "SF-1") { x = 80; y = 170; }
+                else if (m.id === "SF-2") { x = 80; y = 530; }
+                else if (m.id === "F-1") { x = 380; y = 350; }
+              }
+
+              let status: "live" | "scheduled" | "completed" = "scheduled";
+              if (m.winner) status = "completed";
+              else if (m.score1 || m.score2) status = "live";
+
+              let timeStr = m.scheduledAt 
+                ? new Date(m.scheduledAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })
+                : "TBD";
+              if (m.winner) {
+                timeStr = "Winner: " + m.winner;
+              }
+
+              liveMatches.push({
+                id: m.id,
+                round: roundType,
+                teamA: {
+                  name: m.team1 || "TBD",
+                  score: m.score1 !== undefined ? m.score1 : "",
+                  winRatio: "50%",
+                  players: [],
+                  isWinner: m.winner === m.team1 && !!m.winner,
+                },
+                teamB: {
+                  name: m.team2 || "TBD",
+                  score: m.score2 !== undefined ? m.score2 : "",
+                  winRatio: "50%",
+                  players: [],
+                  isWinner: m.winner === m.team2 && !!m.winner,
+                },
+                status: status,
+                mapPick: m.round,
+                time: timeStr,
+                x,
+                y,
+              });
+            });
+
+            setMatchNodes(liveMatches);
+            setLiveTeamCount(teamCount);
+            setLoading(false);
+            return;
+          }
+        }
+      } catch (e) {
+        console.error("Failed to load live bracket data:", e);
+      }
+      
+      setMatchNodes(defaultMatchNodes);
+      setLiveTeamCount(8);
+      setLoading(false);
+    };
+
+    fetchLiveBracket();
+  }, []);
+
   // Smooth scroll fade-in
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -389,20 +487,57 @@ export default function MatchSchedule() {
                 </linearGradient>
               </defs>
               
-              {/* Connector: Q1 to S1 */}
-              <path d="M 280,115 L 330,115 L 330,205 L 380,205" fill="none" stroke="url(#neon-glow-line)" strokeWidth="1.5" strokeDasharray="5,5" className="animate-[dash_20s_linear_infinite]" />
-              {/* Connector: Q2 to S1 */}
-              <path d="M 280,295 L 330,295 L 330,205 L 380,205" fill="none" stroke="url(#neon-glow-line)" strokeWidth="1.5" strokeDasharray="5,5" className="animate-[dash_20s_linear_infinite]" />
-              
-              {/* Connector: Q3 to S2 */}
-              <path d="M 280,475 L 330,475 L 330,565 L 380,565" fill="none" stroke="url(#neon-glow-line)" strokeWidth="1.5" strokeDasharray="5,5" className="animate-[dash_20s_linear_infinite]" />
-              {/* Connector: Q4 to S2 */}
-              <path d="M 280,655 L 330,655 L 330,565 L 380,565" fill="none" stroke="url(#neon-glow-line)" strokeWidth="1.5" strokeDasharray="5,5" className="animate-[dash_20s_linear_infinite]" />
+              {(() => {
+                const connections: [string, string][] = [];
+                if (liveTeamCount === 8) {
+                  connections.push(["QF-1", "SF-1"]);
+                  connections.push(["QF-2", "SF-1"]);
+                  connections.push(["QF-3", "SF-2"]);
+                  connections.push(["QF-4", "SF-2"]);
+                  connections.push(["SF-1", "F-1"]);
+                  connections.push(["SF-2", "F-1"]);
+                } else if (liveTeamCount === 4) {
+                  connections.push(["SF-1", "F-1"]);
+                  connections.push(["SF-2", "F-1"]);
+                } else {
+                  // Fallback mock connections
+                  connections.push(["q1", "s1"]);
+                  connections.push(["q2", "s1"]);
+                  connections.push(["q3", "s2"]);
+                  connections.push(["q4", "s2"]);
+                  connections.push(["s1", "f1"]);
+                  connections.push(["s2", "f1"]);
+                }
 
-              {/* Connector: S1 to F1 (Live flow) */}
-              <path d="M 580,205 L 630,205 L 630,385 L 680,385" fill="none" stroke="url(#neon-glow-line)" strokeWidth="2" strokeDasharray="10,4" className="animate-[dash_8s_linear_infinite]" />
-              {/* Connector: S2 to F1 (Live flow) */}
-              <path d="M 580,565 L 630,565 L 630,385 L 680,385" fill="none" stroke="url(#neon-glow-line)" strokeWidth="2" strokeDasharray="10,4" className="animate-[dash_8s_linear_infinite]" />
+                return connections.map(([fromId, toId], idx) => {
+                  const fromMatch = matchNodes.find((m) => m.id === fromId);
+                  const toMatch = matchNodes.find((m) => m.id === toId);
+                  if (!fromMatch || !toMatch) return null;
+                  
+                  const x1 = fromMatch.x;
+                  const y1 = fromMatch.y;
+                  const x2 = toMatch.x;
+                  const y2 = toMatch.y;
+                  
+                  const pathData = `M ${x1 + 200},${y1 + 35} L ${x1 + 200 + 50},${y1 + 35} L ${x1 + 200 + 50},${y2 + 35} L ${x2},${y2 + 35}`;
+                  const isFinalFlow = toId === "F-1" || toId === "f1";
+                  const strokeWidth = isFinalFlow ? 2 : 1.5;
+                  const dashArray = isFinalFlow ? "10,4" : "5,5";
+                  const speedClass = isFinalFlow ? "animate-[dash_8s_linear_infinite]" : "animate-[dash_20s_linear_infinite]";
+
+                  return (
+                    <path
+                      key={idx}
+                      d={pathData}
+                      fill="none"
+                      stroke="url(#neon-glow-line)"
+                      strokeWidth={strokeWidth}
+                      strokeDasharray={dashArray}
+                      className={speedClass}
+                    />
+                  );
+                });
+              })()}
             </svg>
 
             {/* BRACKET NODE MATCH CARDS */}
@@ -483,12 +618,16 @@ export default function MatchSchedule() {
                     <span className="text-[var(--accent-color)] text-[9px] font-mono">WIN WR: {selectedMatch.teamA.winRatio}</span>
                   </div>
                   <div className="mt-1 space-y-1 text-[9px] font-mono text-gray-400">
-                    {selectedMatch.teamA.players.map((p, i) => (
-                      <div key={i} className="flex justify-between">
-                        <span>{p.name} ({p.agent})</span>
-                        <span>ADR:{p.adr} HS:{p.hsRate}%</span>
-                      </div>
-                    ))}
+                    {selectedMatch.teamA.players && selectedMatch.teamA.players.length > 0 ? (
+                      selectedMatch.teamA.players.map((p, i) => (
+                        <div key={i} className="flex justify-between">
+                          <span>{p.name} ({p.agent})</span>
+                          <span>ADR:{p.adr} HS:{p.hsRate}%</span>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-[8px] text-gray-500 italic">ROSTER TELEMETRY CLASSIFIED</p>
+                    )}
                   </div>
                 </div>
 
@@ -499,12 +638,16 @@ export default function MatchSchedule() {
                     <span className="text-[var(--accent-color)] text-[9px] font-mono">WIN WR: {selectedMatch.teamB.winRatio}</span>
                   </div>
                   <div className="mt-1 space-y-1 text-[9px] font-mono text-gray-400">
-                    {selectedMatch.teamB.players.map((p, i) => (
-                      <div key={i} className="flex justify-between">
-                        <span>{p.name} ({p.agent})</span>
-                        <span>ADR:{p.adr} HS:{p.hsRate}%</span>
-                      </div>
-                    ))}
+                    {selectedMatch.teamB.players && selectedMatch.teamB.players.length > 0 ? (
+                      selectedMatch.teamB.players.map((p, i) => (
+                        <div key={i} className="flex justify-between">
+                          <span>{p.name} ({p.agent})</span>
+                          <span>ADR:{p.adr} HS:{p.hsRate}%</span>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-[8px] text-gray-500 italic">ROSTER TELEMETRY CLASSIFIED</p>
+                    )}
                   </div>
                 </div>
               </div>

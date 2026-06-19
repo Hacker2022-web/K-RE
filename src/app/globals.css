@@ -19,8 +19,8 @@
   --card-bg: rgba(20, 10, 40, 0.7);
   
   /* Dynamic Theme Variables */
-  --accent-color: #00f3ff;
-  --accent-color-rgb: 0, 243, 255;
+  --accent-color: #ff3333;
+  --accent-color-rgb: 255, 51, 51;
   --cta-color: #ff0055;
   --cta-color-rgb: 255, 0, 85;
 }
@@ -550,5 +550,38 @@ body.perf-mode .btn-secondary:hover {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* ==============================================
+   CHROMATIC GLITCH MODE
+   Applies jittery RGB color-splitting animations to page titles
+   ============================================== */
+@keyframes pookieGlitch {
+  0% {
+    text-shadow: 2px -1.5px 0 #ff00d4, -2px 1.5px 0 #00f3ff;
+  }
+  20% {
+    text-shadow: -1.5px 2px 0 #ff00d4, 1.5px -2px 0 #00f3ff;
+  }
+  40% {
+    text-shadow: 2px 2px 0 #ff00d4, -2px -2px 0 #00f3ff;
+  }
+  60% {
+    text-shadow: -2px -1px 0 #ff00d4, 2px 1px 0 #00f3ff;
+  }
+  80% {
+    text-shadow: 1.5px -2px 0 #ff00d4, -1.5px 2px 0 #00f3ff;
+  }
+  100% {
+    text-shadow: -2px 2px 0 #ff00d4, 2px -2px 0 #00f3ff;
+  }
+}
+
+body.glitch-mode-active h1,
+body.glitch-mode-active h2,
+body.glitch-mode-active h3,
+body.glitch-mode-active .gradient-text {
+  animation: pookieGlitch 0.25s infinite steps(2, end);
+}
+
 
 

@@ -91,7 +91,7 @@ export async function PUT(request: Request) {
     }
 
     if (role !== undefined && currentUser.role === "admin") {
-      targetUser.role = role as "admin" | "player" | "management";
+      targetUser.role = role as "admin" | "player" | "management" | "princess";
     }
 
     db.users[targetUserIndex] = targetUser;

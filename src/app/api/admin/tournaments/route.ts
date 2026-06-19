@@ -109,3 +109,60 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
+// PUT: Edit an existing tournament
+export async function PUT(request: Request) {
+  try {
+    const cookieStore = await cookies();
+    const userId = cookieStore.get("kore_session")?.value;
+
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const db = await readDb();
+    const user = db.users.find(u => u.id === userId);
+
+    if (!user || user.role !== "admin") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const { id, title, prize, date, game, type, desc, price } = await request.json();
+
+    if (!id) {
+      return NextResponse.json({ error: "Tournament ID is required." }, { status: 400 });
+    }
+
+    if (!title || !prize || !date || !game || !type) {
+      return NextResponse.json({ error: "All fields except description are required." }, { status: 400 });
+    }
+
+    const tournaments = db.tournaments || [];
+    const tournamentIndex = tournaments.findIndex(t => t.id === id);
+
+    if (tournamentIndex === -1) {
+      return NextResponse.json({ error: "Tournament not found." }, { status: 404 });
+    }
+
+    // Update fields (preserve existing fields like bracket)
+    const existing = tournaments[tournamentIndex];
+    tournaments[tournamentIndex] = {
+      ...existing,
+      title: title.trim(),
+      prize: prize.trim(),
+      date: date.trim(),
+      game: game.trim(),
+      type: type.trim(),
+      desc: (desc || "").trim(),
+      price: price !== undefined ? Number(price) : (existing.price || 100)
+    };
+
+    db.tournaments = tournaments;
+    await writeDb(db);
+
+    return NextResponse.json({ success: true, tournament: tournaments[tournamentIndex] });
+  } catch (error) {
+    console.error("Admin tournament PUT error:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}

@@ -67,6 +67,9 @@ export async function PUT(request: Request) {
     if (updates.instagramFollowed !== undefined) {
       user.instagramFollowed = updates.instagramFollowed;
     }
+    if (updates.youtubeSubscribed !== undefined) {
+      user.youtubeSubscribed = updates.youtubeSubscribed;
+    }
     if (updates.gameInfo !== undefined) {
       user.gameInfo = {
         gameTag: updates.gameInfo.gameTag || "",

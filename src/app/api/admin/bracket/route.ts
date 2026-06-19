@@ -2,12 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { readDb, writeDb } from "@/lib/db";
 import { cookies } from "next/headers";
 
-async function getSession() {
+async function getSessionUser() {
   const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get("kore_session");
-  if (!sessionCookie) return null;
+  const userId = cookieStore.get("kore_session")?.value;
+  if (!userId) return null;
   try {
-    return JSON.parse(sessionCookie.value);
+    const db = await readDb();
+    return db.users.find((u) => u.id === userId) || null;
   } catch {
     return null;
   }
@@ -15,8 +16,8 @@ async function getSession() {
 
 // GET /api/admin/bracket?tournamentId=xxx
 export async function GET(request: NextRequest) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const user = await getSessionUser();
+  if (!user || (user.role !== "admin" && user.role !== "management")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -38,8 +39,8 @@ export async function GET(request: NextRequest) {
 // PUT /api/admin/bracket
 // Body: { tournamentId, bracket: BracketData }
 export async function PUT(request: NextRequest) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const user = await getSessionUser();
+  if (!user || (user.role !== "admin" && user.role !== "management")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

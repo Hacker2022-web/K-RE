@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useRef } from "react";
+import { usePookie } from "./PookieContext";
 
 interface CyberAudio {
   isMuted: boolean;
@@ -233,9 +234,37 @@ export function CyberAudioProvider({ children }: { children: React.ReactNode }) 
 
   // Sound effects players (synthesizes frequencies in real-time)
 
+  let pookieSettings;
+  try {
+    const pookie = usePookie();
+    pookieSettings = pookie.settings;
+  } catch (e) {
+    // In case PookieProvider is not mounted yet
+  }
+  const isPookieAudio = pookieSettings?.pookieAudio;
+
   const playClick = () => {
     if (isMuted || !audioCtxRef.current) return;
     const ctx = audioCtxRef.current;
+    
+    if (isPookieAudio) {
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime); // A5
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.12); // slide to E6
+        
+        gain.gain.setValueAtTime(0.04, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+        
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+      } catch (err) {}
+      return;
+    }
     
     try {
       const osc = ctx.createOscillator();
@@ -262,6 +291,29 @@ export function CyberAudioProvider({ children }: { children: React.ReactNode }) 
   const playSelect = () => {
     if (isMuted || !audioCtxRef.current) return;
     const ctx = audioCtxRef.current;
+    
+    if (isPookieAudio) {
+      const now = ctx.currentTime;
+      const notes = [1046.50, 1318.51, 1567.98]; // C6, E6, G6 chime arpeggio
+      notes.forEach((freq, i) => {
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.05);
+          
+          gain.gain.setValueAtTime(0, now + i * 0.05);
+          gain.gain.linearRampToValueAtTime(0.03, now + i * 0.05 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.15);
+          
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.05);
+          osc.stop(now + i * 0.05 + 0.17);
+        } catch (err) {}
+      });
+      return;
+    }
     
     try {
       const osc = ctx.createOscillator();

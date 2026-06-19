@@ -14,6 +14,7 @@ export async function GET() {
       isOnboarded: u.isOnboarded,
       gameInfo: u.gameInfo,
       teamId: u.teamId,
+      badges: u.badges || [],
     }));
 
     return NextResponse.json({ players });

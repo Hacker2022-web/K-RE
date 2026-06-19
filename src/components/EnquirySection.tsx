@@ -16,6 +16,8 @@ export default function EnquirySection() {
     email: "",
     subject: "General Inquiry",
     message: "",
+    portfolio: "",
+    role: "editor",
   });
   const [submitted, setSubmitted] = useState(false);
 
@@ -39,14 +41,34 @@ export default function EnquirySection() {
     return () => ctx.revert();
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    setTimeout(() => {
-      alert("Enquiry transmitted successfully. Our mainframe operator will reach out shortly.");
-      setFormData({ name: "", email: "", subject: "General Inquiry", message: "" });
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      if (res.ok) {
+        alert("Enquiry transmitted successfully. Our mainframe operator will reach out shortly.");
+        setFormData({
+          name: "",
+          email: "",
+          subject: "General Inquiry",
+          message: "",
+          portfolio: "",
+          role: "editor",
+        });
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to transmit enquiry.");
+      }
+    } catch {
+      alert("Network error. Please check your connection and try again.");
+    } finally {
       setSubmitted(false);
-    }, 800);
+    }
   };
 
   return (
@@ -127,6 +149,39 @@ export default function EnquirySection() {
                 ))}
               </div>
             </div>
+
+            {formData.subject === "Join KØRE" && (
+              <div className="animate-card grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-[10px] font-heading tracking-wider text-gray-400 mb-2 uppercase">
+                    Portfolio Showcase <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="eg: Link to your portfolio, Behance, GitHub or resume"
+                    value={formData.portfolio}
+                    onChange={(e) => setFormData({ ...formData, portfolio: e.target.value })}
+                    className="input-field"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-heading tracking-wider text-gray-400 mb-2 uppercase">
+                    Target Role <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    value={formData.role}
+                    onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                    className="input-field cursor-pointer bg-black/40 text-white outline-none"
+                    required
+                  >
+                    <option value="editor" className="bg-[#050008] text-white">Editor</option>
+                    <option value="management staff" className="bg-[#050008] text-white">Management Staff</option>
+                    <option value="tech team" className="bg-[#050008] text-white">Tech Team</option>
+                  </select>
+                </div>
+              </div>
+            )}
 
             <div className="animate-card">
               <label className="block text-[10px] font-heading tracking-wider text-gray-400 mb-2 uppercase">

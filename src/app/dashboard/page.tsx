@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { useCyberTheme } from "@/lib/CyberThemeContext";
 import { useCyberAudio } from "@/lib/CyberAudioContext";
 import Navbar from "@/components/Navbar";
+import { usePookie } from "@/lib/PookieContext";
 import ParticleField from "@/components/ParticleField";
 
 // Types
@@ -24,6 +25,7 @@ interface Player {
   teamId?: string | null;
   role?: string;
   cardImage?: string;
+  badges?: { name: string; icon: string; tooltip: string; theme: string }[];
 }
 
 interface Team {
@@ -326,11 +328,14 @@ export default function Dashboard() {
   const router = useRouter();
   const { setAccentColor } = useCyberTheme();
   const { playClick, playSelect, playWarning } = useCyberAudio();
-  const [activeTab, setActiveTab] = useState<"home" | "directory" | "team" | "merch" | "tournaments" | "admin">("home");
+  const [activeTab, setActiveTab] = useState<"home" | "directory" | "team" | "merch" | "tournaments" | "admin" | "enquiries" | "pookie">("home");
+  const [enquiriesList, setEnquiriesList] = useState<any[]>([]);
+  const [loadingEnquiries, setLoadingEnquiries] = useState(false);
   
   // Onboarding states
   const [discordCheckbox, setDiscordCheckbox] = useState(false);
   const [instagramCheckbox, setInstagramCheckbox] = useState(false);
+  const [youtubeCheckbox, setYoutubeCheckbox] = useState(false);
   const [obGameTag, setObGameTag] = useState("");
   const [obClass, setObClass] = useState("Duelist");
   const [obAgent, setObAgent] = useState("Jett");
@@ -343,6 +348,9 @@ export default function Dashboard() {
 
   // Sync page accent theme dynamically with selected Valorant Agent
   useEffect(() => {
+    if (typeof window !== "undefined" && localStorage.getItem("cyber-theme-customized") === "true") {
+      return;
+    }
     const agent = user?.gameInfo?.mainAgent || obAgent;
     if (agent) {
       if (agent === "Jett") setAccentColor("cyan");
@@ -379,11 +387,197 @@ export default function Dashboard() {
 
   // Admin Dashboard States
   const [adminStats, setAdminStats] = useState<any>(null);
+  const [isEditingRevenue, setIsEditingRevenue] = useState(false);
+  const [editRevenueValue, setEditRevenueValue] = useState("");
+  const [updatingRevenue, setUpdatingRevenue] = useState(false);
   const [adminPlayers, setAdminPlayers] = useState<any[]>([]);
   const [adminCoupons, setAdminCoupons] = useState<any[]>([]);
   const [adminSearch, setAdminSearch] = useState("");
   const [loadingAdminData, setLoadingAdminData] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState<any | null>(null);
+
+  // Pookie Princess Panel states and callbacks
+  const pookie = usePookie();
+  const pookieSettings = pookie?.settings;
+  const pookieBroadcasts = pookie?.broadcasts || [];
+  const pookieInstagramPosts = pookie?.instagramPosts || [];
+  const refreshPookie = pookie?.refresh || (async () => {});
+
+  const [broadcastInput, setBroadcastInput] = useState("");
+  const [igCaption, setIgCaption] = useState("");
+  const [igImageUrl, setIgImageUrl] = useState("");
+  const [igLink, setIgLink] = useState("");
+  const [igStatus, setIgStatus] = useState<"posted" | "scheduled">("posted");
+  const [pookieSubmitting, setPookieSubmitting] = useState(false);
+
+  const handleUpdatePookieSettings = async (toggles: {
+    heartsRain?: boolean;
+    pinkThemeLock?: boolean;
+    pookieAudio?: boolean;
+    sakuraRain?: boolean;
+    scanlines?: boolean;
+    glitchMode?: boolean;
+    soundboard?: boolean;
+    cursorTrail?: boolean;
+  }) => {
+    try {
+      const res = await fetch("/api/pookie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "updateSettings",
+          settings: {
+            ...pookieSettings,
+            ...toggles
+          }
+        })
+      });
+      if (res.ok) {
+        await refreshPookie();
+        playSelect();
+      } else {
+        alert("Failed to update settings.");
+      }
+    } catch {
+      alert("Network error updating settings.");
+    }
+  };
+
+  const handleCreateBroadcast = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!broadcastInput.trim()) return;
+    setPookieSubmitting(true);
+    try {
+      const res = await fetch("/api/pookie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "createBroadcast",
+          text: broadcastInput
+        })
+      });
+      if (res.ok) {
+        setBroadcastInput("");
+        await refreshPookie();
+        playSelect();
+      } else {
+        alert("Failed to post announcement.");
+      }
+    } catch {
+      alert("Network error posting announcement.");
+    } finally {
+      setPookieSubmitting(false);
+    }
+  };
+
+  const handleDeleteBroadcast = async (id: string) => {
+    try {
+      const res = await fetch("/api/pookie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "deleteBroadcast",
+          id
+        })
+      });
+      if (res.ok) {
+        await refreshPookie();
+        playWarning();
+      } else {
+        alert("Failed to delete announcement.");
+      }
+    } catch {
+      alert("Network error deleting announcement.");
+    }
+  };
+
+  const handleCreateInstagramPost = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!igCaption.trim() || !igImageUrl.trim() || !igLink.trim()) {
+      alert("Please fill all Instagram post fields.");
+      return;
+    }
+    setPookieSubmitting(true);
+    try {
+      const res = await fetch("/api/pookie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "createInstagramPost",
+          caption: igCaption,
+          imageUrl: igImageUrl,
+          link: igLink,
+          status: igStatus
+        })
+      });
+      if (res.ok) {
+        setIgCaption("");
+        setIgImageUrl("");
+        setIgLink("");
+        setIgStatus("posted");
+        await refreshPookie();
+        playSelect();
+      } else {
+        alert("Failed to log Instagram post.");
+      }
+    } catch {
+      alert("Network error logging Instagram post.");
+    } finally {
+      setPookieSubmitting(false);
+    }
+  };
+
+  const handleDeleteInstagramPost = async (id: string) => {
+    try {
+      const res = await fetch("/api/pookie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "deleteInstagramPost",
+          id
+        })
+      });
+      if (res.ok) {
+        await refreshPookie();
+        playWarning();
+      } else {
+        alert("Failed to delete Instagram log.");
+      }
+    } catch {
+      alert("Network error deleting Instagram log.");
+    }
+  };
+
+  const handleToggleBadge = async (targetUserId: string, badgeName: string) => {
+    try {
+      const res = await fetch("/api/pookie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "togglePlayerBadge",
+          targetUserId,
+          badgeName
+        })
+      });
+      if (res.ok) {
+        await fetchPlayers();
+        if (user?.role === "admin" || user?.role === "management") {
+          const playersRes = await fetch("/api/admin/players", { cache: "no-store" });
+          if (playersRes.ok) {
+            const playersData = await playersRes.json();
+            if (playersData.success) setAdminPlayers(playersData.players || []);
+          }
+        }
+        playSelect();
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to toggle badge.");
+      }
+    } catch {
+      alert("Network error toggling badge.");
+    }
+  };
+
   const [newCouponCode, setNewCouponCode] = useState("");
 
   // Admin & Management Squad assignment and chat portal states
@@ -403,8 +597,8 @@ export default function Dashboard() {
   const [tGame, setTGame] = useState("Valorant");
   const [tType, setTType] = useState("Major");
   const [tDesc, setTDesc] = useState("");
+  const [editingTournamentId, setEditingTournamentId] = useState<string | null>(null);
 
-  // Admin Championship Bracket Builder
   const [bracketTournamentId, setBracketTournamentId] = useState("");
   const [bracketTeamCount, setBracketTeamCount] = useState<4 | 8>(8);
   const [bracketSlots, setBracketSlots] = useState<string[]>(Array(8).fill(""));
@@ -719,6 +913,33 @@ export default function Dashboard() {
     }
   };
 
+  const handleUpdateRevenue = async () => {
+    const val = Number(editRevenueValue);
+    if (isNaN(val)) {
+      alert("Please enter a valid number");
+      return;
+    }
+    setUpdatingRevenue(true);
+    try {
+      const res = await fetch("/api/admin/stats", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ totalRevenue: val }),
+      });
+      if (res.ok) {
+        setAdminStats((prev: any) => prev ? { ...prev, totalRevenue: val } : prev);
+        setIsEditingRevenue(false);
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to update revenue");
+      }
+    } catch {
+      alert("Network error updating revenue");
+    } finally {
+      setUpdatingRevenue(false);
+    }
+  };
+
   useEffect(() => {
     if (user) {
       loadDashboardData();
@@ -743,8 +964,38 @@ export default function Dashboard() {
     }
   };
 
+  const fetchEnquiries = async () => {
+    setLoadingEnquiries(true);
+    try {
+      const res = await fetch("/api/enquiries");
+      if (res.ok) {
+        const data = await res.json();
+        setEnquiriesList(data.enquiries || []);
+      }
+    } catch (err) {
+      console.error("Failed to load enquiries:", err);
+    } finally {
+      setLoadingEnquiries(false);
+    }
+  };
+
+  const handleDeleteEnquiry = async (id: string) => {
+    if (!confirm("Are you sure you want to dismiss this enquiry?")) return;
+    try {
+      const res = await fetch(`/api/enquiries?id=${id}`, { method: "DELETE" });
+      if (res.ok) {
+        setEnquiriesList(prev => prev.filter(e => e.id !== id));
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to dismiss enquiry.");
+      }
+    } catch {
+      alert("Network error.");
+    }
+  };
+
   useEffect(() => {
-    if (activeTab === "directory") {
+    if (activeTab === "directory" || activeTab === "pookie") {
       fetchPlayers();
     } else if (activeTab === "admin") {
       loadAdminData();
@@ -752,6 +1003,8 @@ export default function Dashboard() {
       fetchTournaments();
     } else if (activeTab === "merch") {
       fetchMerch();
+    } else if (activeTab === "enquiries") {
+      fetchEnquiries();
     }
   }, [activeTab]);
 
@@ -946,33 +1199,63 @@ export default function Dashboard() {
   const handleAdminCreateTournament = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch("/api/admin/tournaments", {
-        method: "POST",
+      const isEditing = !!editingTournamentId;
+      const url = "/api/admin/tournaments";
+      const method = isEditing ? "PUT" : "POST";
+
+      const bodyData: any = {
+        title: tTitle,
+        prize: tPrize,
+        date: tDate,
+        game: tGame,
+        type: tType,
+        desc: tDesc,
+      };
+
+      if (isEditing) {
+        bodyData.id = editingTournamentId;
+      }
+
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: tTitle,
-          prize: tPrize,
-          date: tDate,
-          game: tGame,
-          type: tType,
-          desc: tDesc,
-        }),
+        body: JSON.stringify(bodyData),
       });
+
       if (res.ok) {
-        alert("Tournament created successfully!");
+        alert(isEditing ? "Tournament updated successfully!" : "Tournament created successfully!");
         setTTitle("");
         setTPrize("");
         setTDate("");
         setTDesc("");
+        setEditingTournamentId(null);
         loadAdminData();
         fetchTournaments();
       } else {
         const data = await res.json();
-        alert(data.error || "Failed to create tournament.");
+        alert(data.error || (isEditing ? "Failed to update tournament." : "Failed to create tournament."));
       }
     } catch (err) {
       alert("Network error.");
     }
+  };
+
+  const handleCancelEditTournament = () => {
+    setTTitle("");
+    setTPrize("");
+    setTDate("");
+    setTDesc("");
+    setEditingTournamentId(null);
+  };
+
+  const handleEditTournamentClick = (t: any) => {
+    setEditingTournamentId(t.id);
+    setTTitle(t.title);
+    setTPrize(t.prize);
+    setTDate(t.date);
+    setTGame(t.game || "Valorant");
+    setTType(t.type || "Major");
+    setTDesc(t.desc || "");
   };
 
   const handleAdminDeleteTournament = async (id: string) => {
@@ -1049,8 +1332,8 @@ export default function Dashboard() {
     matches.push({
       id: "F-1",
       round: "Final",
-      team1: count === 8 ? "Winner of SF-1" : "Winner of SF-1",
-      team2: count === 8 ? "Winner of SF-2" : "Winner of SF-2",
+      team1: "Winner of SF-1",
+      team2: "Winner of SF-2",
       winner: "",
       score1: "",
       score2: "",
@@ -1067,16 +1350,25 @@ export default function Dashboard() {
       // Auto-propagate winner to next round slot
       const match = updated.find(m => m.id === matchId);
       if (!match) return updated;
-      const roundOrder = ["Quarter-Final", "Semi-Final", "Final"];
       const nextRoundMap: Record<string, string> = {
-        "QF-1": "SF-1", "QF-2": "SF-1", "QF-3": "SF-2", "QF-4": "SF-2",
         "SF-1": "F-1", "SF-2": "F-1",
       };
+      if (bracketTeamCount === 8) {
+        nextRoundMap["QF-1"] = "SF-1";
+        nextRoundMap["QF-2"] = "SF-1";
+        nextRoundMap["QF-3"] = "SF-2";
+        nextRoundMap["QF-4"] = "SF-2";
+      }
       const nextId = nextRoundMap[matchId];
       if (nextId) {
         const nextMatch = updated.find(m => m.id === nextId);
         if (nextMatch) {
-          const isTeam1Slot = ["QF-1", "QF-3", "SF-1"].includes(matchId);
+          let isTeam1Slot = false;
+          if (nextId === "F-1") {
+            isTeam1Slot = (matchId === "SF-1");
+          } else if (bracketTeamCount === 8) {
+            isTeam1Slot = ["QF-1", "QF-3"].includes(matchId);
+          }
           return updated.map(m => m.id === nextId
             ? { ...m, [isTeam1Slot ? "team1" : "team2"]: winner }
             : m
@@ -1110,7 +1402,7 @@ export default function Dashboard() {
     }
     setBracketSaving(true);
     try {
-      const rounds = bracketTeamCount === 8
+      const rounds = (bracketTeamCount === 8)
         ? ["Quarter-Final", "Semi-Final", "Final"]
         : ["Semi-Final", "Final"];
       const res = await fetch("/api/admin/bracket", {
@@ -1144,6 +1436,7 @@ export default function Dashboard() {
       const slots: string[] = Array(t.bracket.teamCount).fill("");
       const qfMatches = t.bracket.matches.filter((m: any) => m.round === "Quarter-Final");
       const sfMatches = t.bracket.matches.filter((m: any) => m.round === "Semi-Final");
+      
       const seedMatches = qfMatches.length > 0 ? qfMatches : sfMatches;
       seedMatches.forEach((m: any, i: number) => {
         slots[i * 2] = m.team1;
@@ -1302,8 +1595,8 @@ export default function Dashboard() {
     setOnboardingError("");
     setOnboardingSubmitting(true);
 
-    if (!discordCheckbox || !instagramCheckbox) {
-      setOnboardingError("Please join our Discord and follow our Instagram to proceed.");
+    if (!discordCheckbox || !instagramCheckbox || !youtubeCheckbox) {
+      setOnboardingError("Please join our Discord, follow our Instagram, and subscribe to our YouTube to proceed.");
       setOnboardingSubmitting(false);
       return;
     }
@@ -1341,6 +1634,7 @@ export default function Dashboard() {
       username: obUsername.trim(),
       discordJoined: true,
       instagramFollowed: true,
+      youtubeSubscribed: true,
       gameInfo: {
         gameTag: obGameTag.trim(),
         favoriteClass: obClass,
@@ -1625,6 +1919,8 @@ export default function Dashboard() {
               { id: "merch", label: "MERCH STORE", icon: "👕" },
               ...(user?.role === "admin" ? [{ id: "admin", label: "ADMIN PANEL", icon: "⚙️" }] : []),
               ...(user?.role === "management" ? [{ id: "admin", label: "MGMT PANEL", icon: "⚙️" }] : []),
+              ...((user?.role === "admin" || user?.role === "management") ? [{ id: "enquiries", label: "ENQUIRIES", icon: "✉️" }] : []),
+              ...(user?.role === "princess" ? [{ id: "pookie", label: "PRINCESS PANEL", icon: "👑" }] : []),
             ].map(tab => (
               <button
                 key={tab.id}
@@ -1716,6 +2012,9 @@ export default function Dashboard() {
                       </a>
                       <a href="https://www.instagram.com/kore._.ig/" target="_blank" rel="noreferrer" className="glass rounded-lg px-4 py-2 text-[10px] font-heading tracking-wider border-pink-500/30 text-pink-400 hover:bg-pink-500/10 transition-all">
                         INSTAGRAM
+                      </a>
+                      <a href="https://www.youtube.com/@kore.yt08" target="_blank" rel="noreferrer" className="glass rounded-lg px-4 py-2 text-[10px] font-heading tracking-wider border-red-500/30 text-red-400 hover:bg-red-500/10 transition-all">
+                        YOUTUBE
                       </a>
                     </div>
                   )}
@@ -2111,14 +2410,33 @@ export default function Dashboard() {
                                 {player.username.charAt(0).toUpperCase()}
                               </div>
                               <div>
-                                <p className="font-heading text-xs text-white font-bold flex items-center gap-1.5">
-                                  {player.username}
+                                <div className="font-heading text-xs text-white font-bold flex flex-wrap items-center gap-1.5">
+                                  <span>{player.username}</span>
                                   {isSelf && (
                                     <span className="text-[7px] font-heading tracking-wider bg-[rgba(var(--accent-color-rgb),0.1)] border border-[rgba(var(--accent-color-rgb),0.3)] text-[var(--accent-color)] px-1.5 py-0.5 rounded uppercase">
                                       YOU
                                     </span>
                                   )}
-                                </p>
+                                  {player.badges?.map((b: any) => {
+                                    let badgeStyle = "bg-pink-500/10 text-pink-400 border-pink-500/20 shadow-[0_0_8px_rgba(255,0,212,0.15)]";
+                                    if (b.theme === "red") badgeStyle = "bg-red-500/10 text-red-400 border-red-500/20 shadow-[0_0_8px_rgba(255,51,51,0.15)]";
+                                    if (b.theme === "cyan") badgeStyle = "bg-cyan-500/10 text-cyan-400 border-cyan-500/20 shadow-[0_0_8px_rgba(0,243,255,0.15)]";
+                                    if (b.theme === "gold") badgeStyle = "bg-amber-500/10 text-amber-400 border-amber-500/20 shadow-[0_0_8px_rgba(255,170,0,0.15)]";
+                                    if (b.theme === "amber") badgeStyle = "bg-orange-500/10 text-orange-400 border-orange-500/20 shadow-[0_0_8px_rgba(249,115,22,0.15)]";
+                                    if (b.theme === "purple") badgeStyle = "bg-purple-500/10 text-purple-400 border-purple-500/20 shadow-[0_0_8px_rgba(168,85,247,0.15)]";
+
+                                    return (
+                                      <span
+                                        key={b.name}
+                                        title={b.tooltip}
+                                        className={`text-[8px] font-heading tracking-wider px-1.5 py-0.5 border rounded flex items-center gap-0.5 cursor-help ${badgeStyle}`}
+                                      >
+                                        <span>{b.icon}</span>
+                                        <span className="hidden sm:inline text-[7px]">{b.name.replace(/[^a-zA-Z0-9 ]/g, "").trim()}</span>
+                                      </span>
+                                    );
+                                  })}
+                                </div>
                                 <p className="text-[9px] text-gray-500 font-mono tracking-wider">{player.gameInfo?.gameTag || "DEAUTH PLAYER"}</p>
                               </div>
                             </div>
@@ -2741,17 +3059,54 @@ export default function Dashboard() {
                   adminStats ? (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--accent-color)] rounded-full blur-[60px] opacity-[0.02]" />
+                        <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--accent-color)] rounded-full blur-[60px] opacity-[0.02] pointer-events-none" />
                         <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-1">TOTAL PLAYERS</p>
                         <h4 className="text-2xl font-heading font-black text-white">{adminStats.totalPlayers}</h4>
                       </div>
-                      <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-24 h-24 bg-green-500 rounded-full blur-[60px] opacity-[0.02]" />
-                        <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-1">REVENUE GENERATED</p>
-                        <h4 className="text-2xl font-heading font-black text-green-400">₹{(adminStats.totalRevenue || 0).toLocaleString()}</h4>
+                      <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden flex flex-col justify-between min-h-[90px]">
+                        <div className="absolute top-0 right-0 w-24 h-24 bg-green-500 rounded-full blur-[60px] opacity-[0.02] pointer-events-none" />
+                        <div>
+                          <div className="flex justify-between items-center mb-1">
+                            <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase">REVENUE GENERATED</p>
+                            <button
+                              onClick={() => {
+                                if (isEditingRevenue) {
+                                  setIsEditingRevenue(false);
+                                } else {
+                                  setEditRevenueValue(String(adminStats.totalRevenue || 0));
+                                  setIsEditingRevenue(true);
+                                }
+                              }}
+                              className="text-[8px] font-heading text-[var(--accent-color)] hover:text-white uppercase tracking-wider cursor-pointer transition-all border border-[rgba(var(--accent-color-rgb),0.3)] hover:border-[var(--accent-color)] bg-[rgba(var(--accent-color-rgb),0.05)] px-1.5 py-0.5 rounded font-mono"
+                            >
+                              {isEditingRevenue ? "Cancel" : "✏️ Edit"}
+                            </button>
+                          </div>
+                          
+                          {isEditingRevenue ? (
+                            <div className="flex items-center gap-1.5 mt-1 z-10 relative">
+                              <span className="text-xs font-heading text-green-400">₹</span>
+                              <input
+                                type="number"
+                                value={editRevenueValue}
+                                onChange={(e) => setEditRevenueValue(e.target.value)}
+                                className="w-24 bg-black/50 border border-white/10 text-green-400 text-[11px] rounded px-2 py-1 outline-none font-mono focus:border-green-500"
+                              />
+                              <button
+                                onClick={handleUpdateRevenue}
+                                disabled={updatingRevenue}
+                                className="px-2.5 py-1 bg-green-500/20 border border-green-500/50 text-green-400 text-[10px] rounded font-heading cursor-pointer hover:bg-green-500 hover:text-white transition-all disabled:opacity-50"
+                              >
+                                {updatingRevenue ? "..." : "✓"}
+                              </button>
+                            </div>
+                          ) : (
+                            <h4 className="text-2xl font-heading font-black text-green-400">₹{(adminStats.totalRevenue || 0).toLocaleString()}</h4>
+                          )}
+                        </div>
                       </div>
                       <div className="glass rounded-xl p-5 border border-white/5 relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--cta-color)] rounded-full blur-[60px] opacity-[0.02]" />
+                        <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--cta-color)] rounded-full blur-[60px] opacity-[0.02] pointer-events-none" />
                         <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-1">ACTIVE COUPONS</p>
                         <h4 className="text-2xl font-heading font-black text-[var(--cta-color)] text-glow-cta">{adminStats.activeCoupons}</h4>
                       </div>
@@ -2979,12 +3334,12 @@ export default function Dashboard() {
                 </div>
 
                 {/* Tournament Creation and Merchandise Section */}
-                {user?.role === "admin" && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Tournaments Management */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Tournaments Management */}
+                  {user?.role === "admin" && (
                     <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
                     <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider border-b border-white/5 pb-2">
-                      Tournaments Setup
+                      {editingTournamentId ? "Edit Tournament" : "Tournaments Setup"}
                     </h4>
                     
                     <form onSubmit={handleAdminCreateTournament} className="space-y-3 font-sans">
@@ -3062,12 +3417,23 @@ export default function Dashboard() {
                         />
                       </div>
 
-                      <button
-                        type="submit"
-                        className="btn-primary w-full py-2 text-[9px] font-heading tracking-wider"
-                      >
-                        CREATE TOURNAMENT
-                      </button>
+                      <div className="flex gap-2">
+                        <button
+                          type="submit"
+                          className="btn-primary flex-1 py-2 text-[9px] font-heading tracking-wider cursor-pointer"
+                        >
+                          {editingTournamentId ? "UPDATE TOURNAMENT" : "CREATE TOURNAMENT"}
+                        </button>
+                        {editingTournamentId && (
+                          <button
+                            type="button"
+                            onClick={handleCancelEditTournament}
+                            className="px-4 py-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-lg text-[9px] font-heading tracking-wider cursor-pointer transition-all"
+                          >
+                            CANCEL
+                          </button>
+                        )}
+                      </div>
                     </form>
 
                     <div className="border-t border-white/5 pt-4">
@@ -3079,20 +3445,30 @@ export default function Dashboard() {
                               <p className="font-heading text-white font-semibold">{t.title}</p>
                               <p className="text-[8px] text-gray-500 font-mono">{t.type} | {t.prize} | {t.date}</p>
                             </div>
-                            <button
-                              onClick={() => handleAdminDeleteTournament(t.id)}
-                              className="text-red-400 hover:text-red-300 font-heading cursor-pointer text-[8px] uppercase tracking-wider shrink-0"
-                            >
-                              DELETE
-                            </button>
+                            <div className="flex gap-2 shrink-0">
+                              <button
+                                onClick={() => handleEditTournamentClick(t)}
+                                className="text-[var(--accent-color)] hover:text-white font-heading cursor-pointer text-[8px] uppercase tracking-wider"
+                              >
+                                EDIT
+                              </button>
+                              <button
+                                onClick={() => handleAdminDeleteTournament(t.id)}
+                                className="text-red-400 hover:text-red-300 font-heading cursor-pointer text-[8px] uppercase tracking-wider"
+                              >
+                                DELETE
+                              </button>
+                            </div>
                           </div>
                         ))}
                       </div>
                     </div>
                   </div>
+                  )}
 
                   {/* Championship Bracket Builder */}
-                  <div className="glass rounded-xl p-6 border border-white/5 md:col-span-2 space-y-5">
+                  {(user?.role === "admin" || user?.role === "management") && (
+                    <div className="glass rounded-xl p-6 border border-white/5 md:col-span-2 space-y-5">
                     <div className="flex items-center justify-between">
                       <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span className="text-[var(--accent-color)]">🏆</span> Championship Bracket Builder
@@ -3266,9 +3642,11 @@ export default function Dashboard() {
                       </div>
                     )}
                   </div>
+                  )}
 
                   {/* Merchandise Management */}
-                  <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
+                  {user?.role === "admin" && (
+                    <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
                     <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider border-b border-white/5 pb-2">
                       Merchandise Inventory
                     </h4>
@@ -3431,10 +3809,615 @@ export default function Dashboard() {
                       </div>
                     </div>
                   </div>
+                  )}
                 </div>
-              )}
               </motion.div>
             )}
+
+            {/* ENQUIRIES TAB */}
+            {activeTab === "enquiries" && (user?.role === "admin" || user?.role === "management") && (
+              <motion.div
+                key="enquiries"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.4 }}
+                className="space-y-6"
+              >
+                <div className="text-center max-w-xl mx-auto mb-6">
+                  <h3 className="text-2xl sm:text-3xl font-heading font-black mb-2 tracking-wider uppercase">
+                    Transmission <span className="gradient-text">Enquiries</span>
+                  </h3>
+                  <p className="text-gray-500 text-xs font-light">
+                    Monitor inbound queries, job requests, and portal transmissions.
+                  </p>
+                </div>
+
+                <div className="glass rounded-xl p-6 border border-white/5 space-y-4">
+                  <div className="flex items-center justify-between border-b border-white/5 pb-3">
+                    <h4 className="font-heading text-sm font-bold text-white uppercase tracking-wider">
+                      Inbound Packets
+                    </h4>
+                    <button
+                      onClick={fetchEnquiries}
+                      className="p-1 hover:bg-white/5 rounded text-gray-400 hover:text-white cursor-pointer transition-all flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-wider"
+                      title="Sync Feed"
+                    >
+                      <svg className={`w-3.5 h-3.5 ${loadingEnquiries ? "animate-spin" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89M9 11l3-3 3 3" />
+                      </svg>
+                      {loadingEnquiries ? "SYNCING..." : "SYNC FEED"}
+                    </button>
+                  </div>
+
+                  {loadingEnquiries ? (
+                    <div className="py-12 flex justify-center items-center">
+                      <div className="w-8 h-8 border-2 border-t-transparent border-[var(--accent-color)] rounded-full animate-spin" />
+                    </div>
+                  ) : enquiriesList.length === 0 ? (
+                    <div className="py-16 text-center text-gray-500 font-sans">
+                      <span className="text-3xl block mb-3">📬</span>
+                      <p className="font-heading text-xs uppercase tracking-wider">NO ACTIVE TRANSMISSIONS DETECTED</p>
+                      <p className="text-[10px] mt-1.5 text-gray-600">All channels quiet. Inbound data queue empty.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {enquiriesList.map((enq) => {
+                        const isJoinKore = enq.subject === "Join KØRE";
+                        return (
+                          <div key={enq.id} className="relative glass-card border border-white/5 rounded-xl p-5 space-y-3 shadow-md hover:border-white/10 transition-all duration-300">
+                            {/* Dismiss button */}
+                            <button
+                              onClick={() => handleDeleteEnquiry(enq.id)}
+                              className="absolute top-4 right-4 text-[9px] font-heading tracking-wider border border-red-500/30 text-red-400 bg-red-500/5 hover:bg-red-500/20 px-2 py-1 rounded cursor-pointer transition-all uppercase"
+                            >
+                              DISMISS
+                            </button>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                              {/* Subject Badge */}
+                              <span className={`text-[8px] font-heading font-semibold tracking-wider uppercase px-2.5 py-1 rounded ${
+                                isJoinKore
+                                  ? "bg-[rgba(var(--accent-color-rgb),0.15)] text-[var(--accent-color)] border border-[rgba(var(--accent-color-rgb),0.25)] text-glow-accent"
+                                  : "bg-purple-950/20 text-purple-300 border border-purple-800/20"
+                              }`}>
+                                {enq.subject}
+                              </span>
+
+                              <span className="text-[9px] font-mono text-gray-500">
+                                {new Date(enq.createdAt).toLocaleString("en-IN")}
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                              <div>
+                                <span className="text-gray-500 uppercase text-[9px] font-mono tracking-wider">Sender Name: </span>
+                                <span className="text-white font-semibold font-sans">{enq.name}</span>
+                              </div>
+                              <div>
+                                <span className="text-gray-500 uppercase text-[9px] font-mono tracking-wider">Email Address: </span>
+                                <a href={`mailto:${enq.email}`} className="text-[var(--accent-color)] hover:underline font-mono">{enq.email}</a>
+                              </div>
+                            </div>
+
+                            {isJoinKore && (enq.role || enq.portfolio) && (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-black/30 border border-white/5 p-3 rounded-lg">
+                                {enq.role && (
+                                  <div>
+                                    <span className="text-gray-500 uppercase text-[9px] font-mono tracking-wider">Targeted Role: </span>
+                                    <span className="text-emerald-400 font-semibold font-heading tracking-wide uppercase text-[10px]">{enq.role}</span>
+                                  </div>
+                                )}
+                                {enq.portfolio && (
+                                  <div>
+                                    <span className="text-gray-500 uppercase text-[9px] font-mono tracking-wider">Portfolio Link: </span>
+                                    <a
+                                      href={enq.portfolio.startsWith("http") ? enq.portfolio : `https://${enq.portfolio}`}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="text-cyan-400 hover:text-cyan-300 hover:underline font-mono break-all"
+                                    >
+                                      {enq.portfolio}
+                                    </a>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            <div className="border-t border-white/5 pt-3">
+                              <span className="block text-[8px] font-mono tracking-widest text-gray-600 uppercase mb-1">TRANSMISSION STREAM</span>
+                              <p className="text-gray-300 font-sans text-[11px] leading-relaxed whitespace-pre-wrap select-text">
+                                {enq.message}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            )}
+
+            {/* PRINCESS PANEL TAB */}
+            {activeTab === "pookie" && user?.role === "princess" && (
+              <motion.div
+                key="pookie"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.4 }}
+                className="space-y-6"
+              >
+                <div className="text-center max-w-xl mx-auto mb-6">
+                  <h3 className="text-2xl sm:text-3xl font-heading font-black mb-2 tracking-wider uppercase text-pink-500 drop-shadow-[0_0_15px_rgba(255,0,212,0.4)]">
+                    👑 Server Princess <span className="text-white">Panel</span> 🎀
+                  </h3>
+                  <p className="text-gray-400 text-xs font-light font-mono uppercase tracking-wider">
+                    Mainframe Telemetry: Access Restricted to Spicyeee and Central Command.
+                  </p>
+                </div>
+
+                {/* Grid of Toggles and Broadcast forms */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Left: Toggles & Settings */}
+                  <div className="glass border border-pink-500/20 rounded-xl p-6 space-y-6 shadow-[0_0_20px_rgba(255,0,212,0.05)] relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-pink-500/5 blur-2xl rounded-full" />
+                    <h4 className="font-heading text-xs font-bold text-white uppercase tracking-wider border-b border-white/5 pb-3 flex items-center gap-2">
+                      <span className="text-pink-500">✦</span> Princess Blessings Control
+                    </h4>
+
+                    <div className="space-y-4">
+                      {/* Heart Rain Toggle */}
+                      <div className="flex items-center justify-between p-3.5 bg-black/40 border border-white/5 rounded-lg hover:border-pink-500/25 transition-all duration-300">
+                        <div>
+                          <p className="text-xs font-heading font-bold text-white tracking-wide uppercase flex items-center gap-1.5">
+                            💖 Hearts Rain Overlay
+                          </p>
+                          <p className="text-[10px] text-gray-500 font-sans mt-0.5">Toggle falling neon heart particle streams.</p>
+                        </div>
+                        <button
+                          onClick={() => handleUpdatePookieSettings({ heartsRain: !pookieSettings?.heartsRain })}
+                          className={`w-12 h-6 rounded-full relative transition-all duration-300 cursor-pointer ${
+                            pookieSettings?.heartsRain ? "bg-pink-500 shadow-[0_0_10px_rgba(255,0,212,0.5)]" : "bg-gray-800"
+                          }`}
+                        >
+                          <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-all duration-300 ${
+                            pookieSettings?.heartsRain ? "translate-x-6" : ""
+                          }`} />
+                        </button>
+                      </div>
+
+                      {/* Pink Theme Lock Toggle */}
+                      <div className="flex items-center justify-between p-3.5 bg-black/40 border border-white/5 rounded-lg hover:border-pink-500/25 transition-all duration-300">
+                        <div>
+                          <p className="text-xs font-heading font-bold text-white tracking-wide uppercase flex items-center gap-1.5">
+                            🎀 Pink Theme Lock
+                          </p>
+                          <p className="text-[10px] text-gray-500 font-sans mt-0.5">Lock website accent colors to Princess Pink.</p>
+                        </div>
+                        <button
+                          onClick={() => handleUpdatePookieSettings({ pinkThemeLock: !pookieSettings?.pinkThemeLock })}
+                          className={`w-12 h-6 rounded-full relative transition-all duration-300 cursor-pointer ${
+                            pookieSettings?.pinkThemeLock ? "bg-pink-500 shadow-[0_0_10px_rgba(255,0,212,0.5)]" : "bg-gray-800"
+                          }`}
+                        >
+                          <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-all duration-300 ${
+                            pookieSettings?.pinkThemeLock ? "translate-x-6" : ""
+                          }`} />
+                        </button>
+                      </div>
+
+                      {/* Cute SFX Toggle */}
+                      <div className="flex items-center justify-between p-3.5 bg-black/40 border border-white/5 rounded-lg hover:border-pink-500/25 transition-all duration-300">
+                        <div>
+                          <p className="text-xs font-heading font-bold text-white tracking-wide uppercase flex items-center gap-1.5">
+                            🌸 Cute Synth Chime SFX
+                          </p>
+                          <p className="text-[10px] text-gray-500 font-sans mt-0.5">Replace standard UI hums with soft music chimes.</p>
+                        </div>
+                        <button
+                          onClick={() => handleUpdatePookieSettings({ pookieAudio: !pookieSettings?.pookieAudio })}
+                          className={`w-12 h-6 rounded-full relative transition-all duration-300 cursor-pointer ${
+                            pookieSettings?.pookieAudio ? "bg-pink-500 shadow-[0_0_10px_rgba(255,0,212,0.5)]" : "bg-gray-800"
+                          }`}
+                        >
+                          <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-all duration-300 ${
+                            pookieSettings?.pookieAudio ? "translate-x-6" : ""
+                          }`} />
+                        </button>
+                      </div>
+
+                      {/* Sakura Rain Toggle */}
+                      <div className="flex items-center justify-between p-3.5 bg-black/40 border border-white/5 rounded-lg hover:border-pink-500/25 transition-all duration-300">
+                        <div>
+                          <p className="text-xs font-heading font-bold text-white tracking-wide uppercase flex items-center gap-1.5">
+                            🌸 Sakura Rain Overlay
+                          </p>
+                          <p className="text-[10px] text-gray-500 font-sans mt-0.5">Toggle falling neon sakura blossom stream.</p>
+                        </div>
+                        <button
+                          onClick={() => handleUpdatePookieSettings({ sakuraRain: !pookieSettings?.sakuraRain })}
+                          className={`w-12 h-6 rounded-full relative transition-all duration-300 cursor-pointer ${
+                            pookieSettings?.sakuraRain ? "bg-pink-500 shadow-[0_0_10px_rgba(255,0,212,0.5)]" : "bg-gray-800"
+                          }`}
+                        >
+                          <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-all duration-300 ${
+                            pookieSettings?.sakuraRain ? "translate-x-6" : ""
+                          }`} />
+                        </button>
+                      </div>
+
+                      {/* CRT Scanlines Toggle */}
+                      <div className="flex items-center justify-between p-3.5 bg-black/40 border border-white/5 rounded-lg hover:border-pink-500/25 transition-all duration-300">
+                        <div>
+                          <p className="text-xs font-heading font-bold text-white tracking-wide uppercase flex items-center gap-1.5">
+                            📺 Retro CRT Scanlines
+                          </p>
+                          <p className="text-[10px] text-gray-500 font-sans mt-0.5">Toggle retro display grids and pixel filters.</p>
+                        </div>
+                        <button
+                          onClick={() => handleUpdatePookieSettings({ scanlines: !pookieSettings?.scanlines })}
+                          className={`w-12 h-6 rounded-full relative transition-all duration-300 cursor-pointer ${
+                            pookieSettings?.scanlines ? "bg-pink-500 shadow-[0_0_10px_rgba(255,0,212,0.5)]" : "bg-gray-800"
+                          }`}
+                        >
+                          <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-all duration-300 ${
+                            pookieSettings?.scanlines ? "translate-x-6" : ""
+                          }`} />
+                        </button>
+                      </div>
+
+                      {/* Glitch Mode Toggle */}
+                      <div className="flex items-center justify-between p-3.5 bg-black/40 border border-white/5 rounded-lg hover:border-pink-500/25 transition-all duration-300">
+                        <div>
+                          <p className="text-xs font-heading font-bold text-white tracking-wide uppercase flex items-center gap-1.5">
+                            💥 Chromatic Glitch Headers
+                          </p>
+                          <p className="text-[10px] text-gray-500 font-sans mt-0.5">Toggle RGB color split text-shadow animations.</p>
+                        </div>
+                        <button
+                          onClick={() => handleUpdatePookieSettings({ glitchMode: !pookieSettings?.glitchMode })}
+                          className={`w-12 h-6 rounded-full relative transition-all duration-300 cursor-pointer ${
+                            pookieSettings?.glitchMode ? "bg-pink-500 shadow-[0_0_10px_rgba(255,0,212,0.5)]" : "bg-gray-800"
+                          }`}
+                        >
+                          <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-all duration-300 ${
+                            pookieSettings?.glitchMode ? "translate-x-6" : ""
+                          }`} />
+                        </button>
+                      </div>
+
+                      {/* Soundboard Toggle */}
+                      <div className="flex items-center justify-between p-3.5 bg-black/40 border border-white/5 rounded-lg hover:border-pink-500/25 transition-all duration-300">
+                        <div>
+                          <p className="text-xs font-heading font-bold text-white tracking-wide uppercase flex items-center gap-1.5">
+                            🎛️ Telemetry Soundboard Widget
+                          </p>
+                          <p className="text-[10px] text-gray-500 font-sans mt-0.5">Float interactive audio synthesis pad on homepage.</p>
+                        </div>
+                        <button
+                          onClick={() => handleUpdatePookieSettings({ soundboard: !pookieSettings?.soundboard })}
+                          className={`w-12 h-6 rounded-full relative transition-all duration-300 cursor-pointer ${
+                            pookieSettings?.soundboard ? "bg-pink-500 shadow-[0_0_10px_rgba(255,0,212,0.5)]" : "bg-gray-800"
+                          }`}
+                        >
+                          <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-all duration-300 ${
+                            pookieSettings?.soundboard ? "translate-x-6" : ""
+                          }`} />
+                        </button>
+                      </div>
+
+                      {/* Cursor Trail Toggle */}
+                      <div className="flex items-center justify-between p-3.5 bg-black/40 border border-white/5 rounded-lg hover:border-pink-500/25 transition-all duration-300">
+                        <div>
+                          <p className="text-xs font-heading font-bold text-white tracking-wide uppercase flex items-center gap-1.5">
+                            ✨ Cursor Sparkle Trail
+                          </p>
+                          <p className="text-[10px] text-gray-500 font-sans mt-0.5">Toggle hot-pink star trail tracking cursor movement.</p>
+                        </div>
+                        <button
+                          onClick={() => handleUpdatePookieSettings({ cursorTrail: !pookieSettings?.cursorTrail })}
+                          className={`w-12 h-6 rounded-full relative transition-all duration-300 cursor-pointer ${
+                            pookieSettings?.cursorTrail ? "bg-pink-500 shadow-[0_0_10px_rgba(255,0,212,0.5)]" : "bg-gray-800"
+                          }`}
+                        >
+                          <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-all duration-300 ${
+                            pookieSettings?.cursorTrail ? "translate-x-6" : ""
+                          }`} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right: Broadcast Announcements */}
+                  <div className="glass border border-pink-500/20 rounded-xl p-6 space-y-6 shadow-[0_0_20px_rgba(255,0,212,0.05)] relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-pink-500/5 blur-2xl rounded-full" />
+                    <h4 className="font-heading text-xs font-bold text-white uppercase tracking-wider border-b border-white/5 pb-3 flex items-center gap-2">
+                      <span className="text-pink-500">✦</span> Pookie Announcement Broadcast
+                    </h4>
+
+                    <form onSubmit={handleCreateBroadcast} className="space-y-4">
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-heading font-bold tracking-widest text-gray-400 uppercase">
+                          New Announcement Message
+                        </label>
+                        <input
+                          type="text"
+                          value={broadcastInput}
+                          onChange={(e) => setBroadcastInput(e.target.value)}
+                          placeholder="e.g. WELCOME TO KØRE PORTAL. RESPECT THE SERVER PRINCESS..."
+                          className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 text-xs font-sans text-white focus:outline-none focus:border-pink-500/50 transition-all font-semibold"
+                          required
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={pookieSubmitting}
+                        className="w-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-heading font-bold py-2.5 rounded-lg text-[10px] tracking-widest uppercase transition-all duration-300 shadow-[0_0_15px_rgba(255,0,212,0.25)] hover:shadow-[0_0_25px_rgba(255,0,212,0.45)] cursor-pointer"
+                      >
+                        {pookieSubmitting ? "BROADCASTING..." : "DEPLOY BROADCAST"}
+                      </button>
+                    </form>
+
+                    {/* Announcements List */}
+                    <div className="space-y-2 max-h-[140px] overflow-y-auto pr-1">
+                      <span className="text-[8px] font-mono tracking-widest text-gray-500 uppercase block mb-1">
+                        Active Transmission Streams
+                      </span>
+                      {pookieBroadcasts && pookieBroadcasts.length > 0 ? (
+                        pookieBroadcasts.map((b) => (
+                          <div key={b.id} className="flex items-center justify-between p-2.5 bg-black/30 border border-white/5 rounded-lg text-xs">
+                            <span className="text-gray-300 font-sans text-[11px] font-medium truncate max-w-[80%]">
+                              {b.text}
+                            </span>
+                            <button
+                              onClick={() => handleDeleteBroadcast(b.id)}
+                              className="text-[9px] font-heading px-2 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded uppercase tracking-wider cursor-pointer transition-all"
+                            >
+                              KILL
+                            </button>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-[10px] text-gray-600 font-sans italic text-center py-4">No active broadcasts. Mainframe quiet.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Instagram Log Hub */}
+                <div className="glass border border-pink-500/20 rounded-xl p-6 space-y-6 shadow-[0_0_20px_rgba(255,0,212,0.05)] relative">
+                  <h4 className="font-heading text-xs font-bold text-white uppercase tracking-wider border-b border-white/5 pb-3 flex items-center gap-2">
+                    <span className="text-pink-500">✦</span> Social Media Feed Hub (Instagram Logs)
+                  </h4>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* Log Form */}
+                    <form onSubmit={handleCreateInstagramPost} className="md:col-span-1 space-y-4">
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-heading font-bold tracking-widest text-gray-400 uppercase">Caption</label>
+                        <input
+                          type="text"
+                          value={igCaption}
+                          onChange={(e) => setIgCaption(e.target.value)}
+                          placeholder="Instagram caption description..."
+                          className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500/50 transition-all"
+                          required
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-heading font-bold tracking-widest text-gray-400 uppercase">Image URL</label>
+                        <input
+                          type="text"
+                          value={igImageUrl}
+                          onChange={(e) => setIgImageUrl(e.target.value)}
+                          placeholder="https://example.com/photo.jpg"
+                          className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500/50 transition-all"
+                          required
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-heading font-bold tracking-widest text-gray-400 uppercase">Post Link</label>
+                        <input
+                          type="text"
+                          value={igLink}
+                          onChange={(e) => setIgLink(e.target.value)}
+                          placeholder="https://instagram.com/p/..."
+                          className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500/50 transition-all"
+                          required
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-heading font-bold tracking-widest text-gray-400 uppercase">Status</label>
+                        <select
+                          value={igStatus}
+                          onChange={(e: any) => setIgStatus(e.target.value)}
+                          className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500/50 transition-all cursor-pointer font-sans"
+                        >
+                          <option value="posted" className="bg-zinc-950">POSTED</option>
+                          <option value="scheduled" className="bg-zinc-950">SCHEDULED</option>
+                        </select>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={pookieSubmitting}
+                        className="w-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-heading font-bold py-2 rounded-lg text-[9px] tracking-widest uppercase transition-all duration-300 cursor-pointer"
+                      >
+                        {pookieSubmitting ? "CREATING LOG..." : "CREATE LOG ENTRY"}
+                      </button>
+                    </form>
+
+                    {/* Logs Feed display */}
+                    <div className="md:col-span-2 space-y-3">
+                      <span className="text-[8px] font-mono tracking-widest text-gray-500 uppercase block mb-1">
+                        Logged Feed Transmission Packets
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[320px] overflow-y-auto pr-1">
+                        {pookieInstagramPosts && pookieInstagramPosts.length > 0 ? (
+                          pookieInstagramPosts.map((post) => (
+                            <div key={post.id} className="glass-card border border-white/5 rounded-lg p-3 flex flex-col justify-between gap-3 text-xs relative group hover:border-pink-500/20 transition-all duration-300">
+                              <div className="flex gap-2">
+                                <div className="w-12 h-12 rounded border border-white/10 overflow-hidden shrink-0 bg-cover bg-center" style={{ backgroundImage: `url(${post.imageUrl})` }} />
+                                <div className="space-y-1 overflow-hidden">
+                                  <p className="font-heading text-[10px] text-white font-bold truncate">{post.caption}</p>
+                                  <a href={post.link} target="_blank" rel="noreferrer" className="text-pink-400 hover:underline text-[9px] font-mono truncate block">
+                                    {post.link}
+                                  </a>
+                                  <span className={`text-[7px] font-heading font-bold px-1.5 py-0.5 rounded border ${
+                                    post.status === "posted" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-blue-500/10 text-blue-400 border-blue-500/20"
+                                  }`}>
+                                    {post.status.toUpperCase()}
+                                  </span>
+                                </div>
+                              </div>
+                              <button
+                                onClick={() => handleDeleteInstagramPost(post.id)}
+                                className="w-full text-center bg-red-500/5 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded py-1 text-[8px] font-heading tracking-widest uppercase cursor-pointer transition-all duration-300"
+                              >
+                                DELETE LOG
+                              </button>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="col-span-2 text-center py-12 text-gray-600 font-sans italic">
+                            No logs registered in database. feed sync empty.
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* VIP Registry & Player Badging */}
+                <div className="glass border border-pink-500/20 rounded-xl p-6 space-y-6 shadow-[0_0_20px_rgba(255,0,212,0.05)]">
+                  <div className="flex flex-col sm:flex-row items-center justify-between border-b border-white/5 pb-3 gap-3">
+                    <h4 className="font-heading text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                      <span className="text-pink-500">✦</span> VIP Simp & Player Registry Badges
+                    </h4>
+                    <button
+                      onClick={fetchPlayers}
+                      className="text-[9px] font-heading px-2 py-1 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded uppercase tracking-wider cursor-pointer transition-all"
+                    >
+                      REFRESH DIRECTORY
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    {loadingPlayers ? (
+                      <div className="py-12 flex justify-center">
+                        <div className="w-8 h-8 border-2 border-t-transparent border-pink-500 rounded-full animate-spin" />
+                      </div>
+                    ) : playersList.length > 0 ? (
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        {playersList.map((player) => (
+                          <div
+                            key={player.id}
+                            className="glass-card border border-white/5 hover:border-pink-500/20 rounded-xl p-4 flex flex-col justify-between gap-4 transition-all duration-300 relative overflow-hidden group"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-xs font-bold font-heading text-white">
+                                {player.username.charAt(0).toUpperCase()}
+                              </div>
+                              <div>
+                                <p className="font-heading text-xs text-white font-bold">{player.username}</p>
+                                <p className="text-[9px] font-mono text-gray-500">{player.gameInfo?.gameTag || "DEAUTH PLAYER"}</p>
+                              </div>
+                            </div>
+
+                            {/* Player Badges */}
+                            <div className="space-y-2">
+                              <p className="text-[8px] font-mono tracking-widest text-gray-500 uppercase">ACTIVE PROTOCOL BADGES</p>
+                              <div className="flex gap-1.5 flex-wrap min-h-[22px]">
+                                {player.badges && player.badges.length > 0 ? (
+                                  player.badges.map((b: any) => {
+                                    let badgeStyle = "bg-pink-500/10 text-pink-400 border-pink-500/20 shadow-[0_0_8px_rgba(255,0,212,0.15)]";
+                                    if (b.theme === "red") badgeStyle = "bg-red-500/10 text-red-400 border-red-500/20 shadow-[0_0_8px_rgba(255,51,51,0.15)]";
+                                    if (b.theme === "cyan") badgeStyle = "bg-cyan-500/10 text-cyan-400 border-cyan-500/20 shadow-[0_0_8px_rgba(0,243,255,0.15)]";
+                                    if (b.theme === "gold") badgeStyle = "bg-amber-500/10 text-amber-400 border-amber-500/20 shadow-[0_0_8px_rgba(255,170,0,0.15)]";
+                                    if (b.theme === "amber") badgeStyle = "bg-orange-500/10 text-orange-400 border-orange-500/20 shadow-[0_0_8px_rgba(249,115,22,0.15)]";
+                                    if (b.theme === "purple") badgeStyle = "bg-purple-500/10 text-purple-400 border-purple-500/20 shadow-[0_0_8px_rgba(168,85,247,0.15)]";
+
+                                    return (
+                                      <span
+                                        key={b.name}
+                                        title={b.tooltip}
+                                        className={`text-[8px] font-heading tracking-wider px-2 py-0.5 border rounded-full flex items-center gap-1.5 cursor-help ${badgeStyle}`}
+                                      >
+                                        <span>{b.icon}</span>
+                                        <span>{b.name}</span>
+                                      </span>
+                                    );
+                                  })
+                                ) : (
+                                  <span className="text-[9px] text-gray-600 font-sans italic">No badges assigned.</span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Badge Grant Toggles */}
+                            {user?.role === "princess" ? (
+                              <div className="border-t border-white/5 pt-3">
+                                <p className="text-[8px] font-mono tracking-widest text-gray-500 uppercase mb-2">GRANT PROTOCOL CHANNELS</p>
+                                <div className="grid grid-cols-2 sm:grid-cols-7 gap-1.5">
+                                  {[
+                                    { name: "👑 Server Princess", icon: "👑", theme: "pink" },
+                                    { name: "🎀 Pookie Approved", icon: "🎀", theme: "pink" },
+                                    { name: "💖 VIP Simp", icon: "💖", theme: "red" },
+                                    { name: "🕵️ True Smurf", icon: "🕵️", theme: "cyan" },
+                                    { name: "⭐ Cyber Knight", icon: "⭐", theme: "gold" },
+                                    { name: "🔥 Frag Machine", icon: "🔥", theme: "amber" },
+                                    { name: "🦄 Unicute", icon: "🦄", theme: "purple" },
+                                    { name: "🏆 Champion", icon: "🏆", theme: "gold" },
+                                    { name: "👥 Team MVP", icon: "👥", theme: "cyan" },
+                                    { name: "🎯 Best Player", icon: "🎯", theme: "red" },
+                                    { name: "🧠 Tactician Master", icon: "🧠", theme: "purple" },
+                                  ].map((badgeItem) => {
+                                    const hasBadge = player.badges?.some((b: any) => b.name === badgeItem.name);
+                                    
+                                    let btnStyle = "bg-black/30 border-white/5 text-gray-400 hover:text-white hover:border-white/20";
+                                    if (hasBadge) {
+                                      if (badgeItem.theme === "pink") btnStyle = "bg-pink-500/20 border-pink-500/50 text-pink-400";
+                                      else if (badgeItem.theme === "red") btnStyle = "bg-red-500/20 border-red-500/50 text-red-400";
+                                      else if (badgeItem.theme === "cyan") btnStyle = "bg-cyan-500/20 border-cyan-500/50 text-cyan-400";
+                                      else if (badgeItem.theme === "gold") btnStyle = "bg-amber-500/20 border-amber-500/50 text-amber-400";
+                                      else if (badgeItem.theme === "amber") btnStyle = "bg-orange-500/20 border-orange-500/50 text-orange-400";
+                                      else if (badgeItem.theme === "purple") btnStyle = "bg-purple-500/20 border-purple-500/50 text-purple-400";
+                                    }
+
+                                    return (
+                                      <button
+                                        key={badgeItem.name}
+                                        onClick={() => handleToggleBadge(player.id, badgeItem.name)}
+                                        className={`px-1 py-1.5 border rounded text-[8px] font-heading tracking-wider uppercase flex flex-col items-center justify-center gap-1 cursor-pointer transition-all duration-300 ${btnStyle}`}
+                                        title={badgeItem.name}
+                                      >
+                                        <span className="text-xs">{badgeItem.icon}</span>
+                                        <span className="text-[5px] tracking-normal font-sans font-semibold leading-none">{badgeItem.name.replace(/[^a-zA-Z]/g, "").trim()}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="border-t border-white/5 pt-3">
+                                <p className="text-[9px] text-pink-500/60 font-sans italic font-medium flex items-center gap-1">
+                                  <span>🔒</span> Badge issuance channels restricted to Administrators.
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-gray-500 text-xs italic font-sans text-center py-6">No players registered in database.</p>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
 
           </AnimatePresence>
         </section>
@@ -3472,7 +4455,7 @@ export default function Dashboard() {
 
               <form onSubmit={handleOnboardingSubmit} className="space-y-4 font-sans">
                 
-                {/* Discord & Instagram checks */}
+                {/* Discord, Instagram & YouTube checks */}
                 <div className="space-y-2 bg-black/30 p-4 rounded-xl border border-white/5">
                   <p className="text-[10px] font-heading tracking-widest text-gray-500 uppercase mb-2">Community Authentication</p>
                   
@@ -3492,7 +4475,7 @@ export default function Dashboard() {
                     </label>
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 pt-2.5">
+                  <div className="flex items-center justify-between gap-4 border-b border-white/5 pb-2.5 pt-2.5">
                     <div className="flex flex-col">
                       <span className="text-xs text-white font-medium">Follow on Instagram</span>
                       <a href="https://www.instagram.com/kore._.ig/" target="_blank" rel="noreferrer" className="text-[10px] text-[var(--accent-color)] hover:underline mt-0.5">instagram.com/kore._.ig</a>
@@ -3505,6 +4488,22 @@ export default function Dashboard() {
                         className="w-4 h-4 accent-[var(--accent-color)] bg-transparent border border-white/10 rounded cursor-pointer"
                       />
                       <span className="text-[10px] text-gray-400 ml-2 font-mono">FOLLOWED</span>
+                    </label>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4 pt-2.5">
+                    <div className="flex flex-col">
+                      <span className="text-xs text-white font-medium">Subscribe to YouTube Channel</span>
+                      <a href="https://www.youtube.com/@kore.yt08" target="_blank" rel="noreferrer" className="text-[10px] text-[var(--accent-color)] hover:underline mt-0.5">youtube.com/@kore.yt08</a>
+                    </div>
+                    <label className="relative flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={youtubeCheckbox}
+                        onChange={(e) => setYoutubeCheckbox(e.target.checked)}
+                        className="w-4 h-4 accent-[var(--accent-color)] bg-transparent border border-white/10 rounded cursor-pointer"
+                      />
+                      <span className="text-[10px] text-gray-400 ml-2 font-mono">SUBSCRIBED</span>
                     </label>
                   </div>
                 </div>
@@ -4090,6 +5089,7 @@ export default function Dashboard() {
                       >
                         <option value="player" className="bg-[#0a0015]">Player</option>
                         <option value="management" className="bg-[#0a0015]">Management</option>
+                        <option value="princess" className="bg-[#0a0015]">Princess</option>
                         <option value="admin" className="bg-[#0a0015]">Admin</option>
                       </select>
                     </div>

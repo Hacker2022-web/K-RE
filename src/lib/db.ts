@@ -28,6 +28,13 @@ export interface GameInfo {
   bio: string;
 }
 
+export interface UserBadge {
+  name: string;
+  icon: string;
+  tooltip: string;
+  theme: string;
+}
+
 export interface User {
   id: string;
   email: string;
@@ -37,13 +44,15 @@ export interface User {
   isOnboarded: boolean;
   discordJoined: boolean;
   instagramFollowed: boolean;
+  youtubeSubscribed?: boolean;
   gameInfo?: GameInfo;
   teamId?: string | null;
   registeredEvents?: string[];
   otp?: string;
   otpExpires?: number;
-  role?: "admin" | "player" | "management";
+  role?: "admin" | "player" | "management" | "princess";
   cardImage?: string; // base64 string
+  badges?: UserBadge[];
 }
 
 export interface Team {
@@ -122,6 +131,44 @@ export interface Message {
   createdAt: string;
 }
 
+export interface Enquiry {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  portfolio?: string;
+  role?: string;
+  createdAt: string;
+}
+
+export interface PookieSettings {
+  heartsRain: boolean;
+  pinkThemeLock: boolean;
+  pookieAudio: boolean;
+  sakuraRain: boolean;
+  scanlines: boolean;
+  glitchMode: boolean;
+  soundboard: boolean;
+  cursorTrail: boolean;
+}
+
+export interface Broadcast {
+  id: string;
+  text: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface InstagramPost {
+  id: string;
+  caption: string;
+  imageUrl: string;
+  link: string;
+  createdAt: string;
+  status: "posted" | "scheduled";
+}
+
 export interface DbSchema {
   users: User[];
   teams: Team[];
@@ -131,6 +178,10 @@ export interface DbSchema {
   tournaments?: Tournament[];
   merchandise?: MerchItem[];
   messages?: Message[];
+  enquiries?: Enquiry[];
+  pookieSettings?: PookieSettings;
+  broadcasts?: Broadcast[];
+  instagramPosts?: InstagramPost[];
 }
 
 const defaultTournaments: Tournament[] = [
@@ -195,13 +246,40 @@ export async function readDb(): Promise<DbSchema> {
         tournaments: data.tournaments && data.tournaments.length > 0 ? data.tournaments : defaultTournaments,
         merchandise: data.merchandise && data.merchandise.length > 0 ? data.merchandise : defaultMerchandise,
         messages: data.messages || [],
+        enquiries: data.enquiries || [],
+        pookieSettings: {
+          heartsRain: false,
+          pinkThemeLock: false,
+          pookieAudio: false,
+          sakuraRain: false,
+          scanlines: false,
+          glitchMode: false,
+          soundboard: false,
+          cursorTrail: false,
+          ...(data.pookieSettings || {})
+        },
+        broadcasts: data.broadcasts || [],
+        instagramPosts: data.instagramPosts || [],
       };
       
       // If we modified or filled defaults, or have old database records, force-migrate Firestore
       const hasOldMerch = data.merchandise && data.merchandise.some((m: any) => m.id === "hd-champ" || m.id === "ts-cyber" || m.image.includes("/merch/tee.png"));
       const isOutdatedMerch = data.merchandise && data.merchandise.length < defaultMerchandise.length;
       const isMissingCategory = data.merchandise && data.merchandise.some((m: any) => !m.category);
-      if (hasOldMerch || isOutdatedMerch || isMissingCategory || !data.tournaments || !data.merchandise || data.totalRevenue === undefined || !data.coupons || !data.messages) {
+      if (
+        hasOldMerch || 
+        isOutdatedMerch || 
+        isMissingCategory || 
+        !data.tournaments || 
+        !data.merchandise || 
+        data.totalRevenue === undefined || 
+        !data.coupons || 
+        !data.messages || 
+        !data.enquiries ||
+        !data.pookieSettings ||
+        !data.broadcasts ||
+        !data.instagramPosts
+      ) {
         dbState.merchandise = defaultMerchandise;
         await setDoc(docRef, dbState);
       }
@@ -218,6 +296,10 @@ export async function readDb(): Promise<DbSchema> {
         tournaments: defaultTournaments,
         merchandise: defaultMerchandise,
         messages: [],
+        enquiries: [],
+        pookieSettings: { heartsRain: false, pinkThemeLock: false, pookieAudio: false, sakuraRain: false, scanlines: false, glitchMode: false, soundboard: false, cursorTrail: false },
+        broadcasts: [],
+        instagramPosts: [],
       };
       await setDoc(docRef, initialDb);
       return initialDb;
@@ -232,7 +314,11 @@ export async function readDb(): Promise<DbSchema> {
       totalRevenue: 0,
       tournaments: defaultTournaments,
       merchandise: defaultMerchandise,
-      messages: []
+      messages: [],
+      enquiries: [],
+      pookieSettings: { heartsRain: false, pinkThemeLock: false, pookieAudio: false, sakuraRain: false, scanlines: false, glitchMode: false, soundboard: false, cursorTrail: false },
+      broadcasts: [],
+      instagramPosts: []
     };
   }
 }
